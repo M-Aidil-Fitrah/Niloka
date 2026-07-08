@@ -6,6 +6,9 @@ import { checkProductDescriptionGuardrail } from "@/lib/ai/guardrails";
 import { normalizeProductDescription } from "@/lib/ai/normalizers";
 import { generateAiText } from "@/lib/ai/providers";
 import { buildProductDescriptionPrompt } from "@/lib/ai/prompts";
+import { productDescriptionRequestSchema } from "@/lib/ai/schemas";
+
+export const runtime = "nodejs";
 
 function getMissingFields(input: ProductDescriptionRequest): string[] {
   const missingFields: string[] = [];
@@ -33,7 +36,33 @@ function getMissingFields(input: ProductDescriptionRequest): string[] {
 }
 
 export async function POST(request: Request) {
-  const payload: ProductDescriptionRequest = await request.json();
+  const parsedPayload = productDescriptionRequestSchema.safeParse(
+    await request.json().catch(() => null),
+  );
+
+  if (!parsedPayload.success) {
+    return Response.json(
+      {
+        providerUsed: "mock",
+        shortDescription: "",
+        fullDescriptionMarkdown: "",
+        suggestedTags: [],
+        suggestedFunctions: [],
+        passportDraftSuggestion: {
+          origin: "",
+          aromaProfile: [],
+          functions: [],
+          usage: "",
+          safetyNotes: "",
+        },
+        safetyNotice: "",
+        missingFields: ["format input deskripsi produk"],
+      } satisfies ProductDescriptionResponse,
+      { status: 400 },
+    );
+  }
+
+  const payload: ProductDescriptionRequest = parsedPayload.data;
   const missingFields = getMissingFields(payload);
 
   if (missingFields.length > 0) {

@@ -5,6 +5,10 @@ import { prisma } from "@/lib/db/prisma";
 import { CartItemKind } from "@/generated/prisma/client";
 import type { CartItem } from "@/lib/contracts";
 import { revalidatePath } from "next/cache";
+import {
+  createMockMidtransPayment,
+  resolvePaymentChannel,
+} from "@/lib/services/payment-service";
 
 interface CartItemQueryResult {
   id: string;
@@ -14,6 +18,15 @@ interface CartItemQueryResult {
   quantity: number;
   unitPriceAmount: number;
   unitPriceCurrency: string;
+}
+
+function getPaymentMethodLabel(provider: string | undefined): string {
+  if (!provider) {
+    return "QRIS";
+  }
+
+  const method = provider.replace("MIDTRANS_MOCK_", "");
+  return method.replaceAll("_", " ");
 }
 
 // Helper to convert Prisma CartItem to domain CartItem contract
@@ -262,6 +275,7 @@ export async function checkoutAction(payload: {
   paymentMethod: string;
 }): Promise<{ ok: boolean; orderId?: string; message?: string }> {
   const user = await requireUser();
+  const paymentChannel = resolvePaymentChannel(payload.paymentMethod);
 
   // Find user's cart
   const cart = await prisma.cart.findFirst({
@@ -301,17 +315,12 @@ export async function checkoutAction(payload: {
         }
       });
 
-      // 2. Create mock Payment
-      await tx.payment.create({
-        data: {
-          orderId: order.id,
-          provider: payload.paymentMethod,
-          status: "PENDING",
-          amount: payload.grandTotal,
-          currency: "IDR",
-          externalId: `PAY-${Date.now()}`,
-          snapToken: `snap-token-mock-${crypto.randomUUID()}`
-        }
+      // 2. Create server-side Midtrans mock payment. Real charge stays disabled until credentials are provided.
+      await createMockMidtransPayment(tx, {
+        orderId: order.id,
+        amount: payload.grandTotal,
+        currency: "IDR",
+        channel: paymentChannel,
       });
 
       // 3. Clear CartItems
@@ -386,7 +395,7 @@ export async function fetchOrderHistoryAction(): Promise<OrderHistoryItem[]> {
       province: "",
     },
     courier: "Kurir Pilihan",
-    paymentMethod: order.payments[0]?.provider || "QRIS",
+    paymentMethod: getPaymentMethodLabel(order.payments[0]?.provider),
     subtotal: order.subtotalAmount,
     platformFee: order.platformFeeAmount,
     shippingFee: order.shippingEstimateAmount,

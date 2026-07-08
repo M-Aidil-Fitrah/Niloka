@@ -4,10 +4,28 @@ import { checkChatGuardrail } from "@/lib/ai/guardrails";
 import { buildProductSuggestions } from "@/lib/ai/normalizers";
 import { generateAiText } from "@/lib/ai/providers";
 import { buildChatPrompt } from "@/lib/ai/prompts";
+import { chatRequestSchema } from "@/lib/ai/schemas";
 import { getPublishedProductsDto } from "@/lib/dal/marketplace";
 
+export const runtime = "nodejs";
+
 export async function POST(request: Request) {
-  const payload: ChatRequest = await request.json();
+  const parsedPayload = chatRequestSchema.safeParse(await request.json().catch(() => null));
+
+  if (!parsedPayload.success) {
+    return Response.json(
+      {
+        answerMarkdown:
+          "Maaf, format pesan belum valid. Coba kirim pertanyaan singkat tentang produk nilam, Nilam Passport, Ampas Nilam, atau promo NILOKA.",
+        providerUsed: "mock",
+        suggestions: [],
+        refused: true,
+      } satisfies ChatResponse,
+      { status: 400 },
+    );
+  }
+
+  const payload: ChatRequest = parsedPayload.data;
   const messages = payload.messages.slice(-8);
   const lastMessage = messages[messages.length - 1];
 

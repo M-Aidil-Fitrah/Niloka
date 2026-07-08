@@ -1,3 +1,5 @@
+import "server-only";
+
 import type { AiProvider } from "@/lib/contracts";
 
 type GenerateTextResult = {
