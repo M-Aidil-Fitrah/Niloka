@@ -1,177 +1,208 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
-import type { CartItem, AmpasListing, Money } from "@/lib/contracts";
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from "react";
+import type { CartItem } from "@/lib/contracts";
+import { useAuth } from "@/context/auth-context";
+import { useRouter } from "next/navigation";
+import { showToast } from "@/lib/toast";
 import {
-  cartItems as defaultCartItems,
-  products as defaultProducts,
-  ampasListings as defaultAmpasListings,
-  sellers as defaultSellers,
-  promos as defaultPromos,
-  nilamPassports as defaultPassports,
-} from "@/lib/mock-data";
-import { getAmpasListingById } from "@/lib/mock-queries";
+  fetchCartAction,
+  addToCartAction,
+  removeFromCartAction,
+  updateCartItemQuantityAction,
+  clearCartAction,
+} from "@/lib/actions/checkout-actions";
 
 type CartContextType = {
   items: CartItem[];
-  addItem: (item: Omit<CartItem, "id">) => void;
+  addItem: (item: Omit<CartItem, "id">, suppressToast?: boolean) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
+  refreshCart: () => Promise<void>;
   totalCount: number;
+  isAdding: boolean;
+  selectedIds: Set<string>;
+  toggleSelect: (id: string) => void;
+  toggleSelectAll: () => void;
+  clearSelection: () => void;
+  isCartDrawerOpen: boolean;
+  openCartDrawer: () => void;
+  closeCartDrawer: () => void;
 };
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const resolveAmpasUnitPrice = (ampasListingId: string | null, quantity: number, defaultPrice: Money) => {
-  if (!ampasListingId) return defaultPrice;
-  let listing: AmpasListing | null = null;
-  if (typeof window !== "undefined") {
-    const stored = localStorage.getItem("niloka_ampas_listings");
-    if (stored) {
-      const listings = JSON.parse(stored) as AmpasListing[];
-      listing = listings.find((l) => l.id === ampasListingId) || null;
-    }
-  }
-  if (!listing) {
-    listing = getAmpasListingById(ampasListingId);
-  }
-  if (listing && listing.wholesaleEnabled && listing.wholesaleMinQtyKg && listing.wholesalePricePerKg) {
-    if (quantity >= listing.wholesaleMinQtyKg) {
-      return listing.wholesalePricePerKg;
-    } else {
-      return listing.pricePerKg;
-    }
-  }
-  return listing ? listing.pricePerKg : defaultPrice;
-};
-
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  const router = useRouter();
   const [items, setItems] = useState<CartItem[]>([]);
-  const [isInitialized, setIsInitialized] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
 
-  // Load from localStorage on mount
   useEffect(() => {
+    let active = true;
+    if (user) {
+      fetchCartAction()
+        .then((cartItems) => {
+          if (active) {
+            setItems(cartItems);
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to load cart items from server", err);
+          showToast("Gagal memuat keranjang belanja.", "error");
+          if (active) {
+            setItems([]);
+          }
+        });
+    } else {
+      setTimeout(() => {
+        if (active) {
+          setItems([]);
+        }
+      }, 0);
+    }
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const checkAuth = useCallback(() => {
+    if (!user) {
+      router.push("/auth/login");
+      return false;
+    }
+    return true;
+  }, [user, router]);
+
+  const addItem = useCallback(async (newItem: Omit<CartItem, "id">, suppressToast?: boolean) => {
+    if (!checkAuth()) return;
+    setIsAdding(true);
     try {
-      if (typeof window !== "undefined") {
-        if (!localStorage.getItem("niloka_products")) {
-          localStorage.setItem("niloka_products", JSON.stringify(defaultProducts));
-        }
-        if (!localStorage.getItem("niloka_ampas_listings")) {
-          localStorage.setItem("niloka_ampas_listings", JSON.stringify(defaultAmpasListings));
-        }
-        if (!localStorage.getItem("niloka_sellers")) {
-          localStorage.setItem("niloka_sellers", JSON.stringify(defaultSellers));
-        }
-        if (!localStorage.getItem("niloka_promos")) {
-          localStorage.setItem("niloka_promos", JSON.stringify(defaultPromos));
-        }
-        if (!localStorage.getItem("niloka_passports")) {
-          localStorage.setItem("niloka_passports", JSON.stringify(defaultPassports));
+      const res = await addToCartAction(newItem);
+      if (res.ok && res.items) {
+        setItems(res.items);
+        if (!suppressToast) {
+          showToast("Produk berhasil ditambahkan ke keranjang.", "success");
         }
       }
-      const stored = localStorage.getItem("niloka_cart");
-      const initialItems = stored ? JSON.parse(stored) : defaultCartItems;
-      setTimeout(() => {
-        setItems(initialItems);
-        setIsInitialized(true);
-      }, 0);
-    } catch {
-      setTimeout(() => {
-        setItems(defaultCartItems);
-        setIsInitialized(true);
-      }, 0);
+    } catch (err) {
+      console.error("Failed to add item to cart", err);
+      showToast("Gagal menambahkan produk ke keranjang.", "error");
+    } finally {
+      setIsAdding(false);
     }
-  }, []);
+  }, [checkAuth]);
 
-  // Save to localStorage on changes
-  useEffect(() => {
-    if (isInitialized) {
-      try {
-        localStorage.setItem("niloka_cart", JSON.stringify(items));
-      } catch (e) {
-        console.error("Failed to persist cart items", e);
+  const removeItem = useCallback(async (id: string) => {
+    if (!checkAuth()) return;
+    try {
+      const res = await removeFromCartAction(id);
+      if (res.ok && res.items) {
+        setItems(res.items);
+        setSelectedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
       }
+    } catch (err) {
+      console.error("Failed to remove item", err);
+      showToast("Gagal menghapus item dari keranjang.", "error");
     }
-  }, [items, isInitialized]);
+  }, [checkAuth]);
 
-  const addItem = (newItem: Omit<CartItem, "id">) => {
-    setItems((prev) => {
-      // Check if item of same product or ampas listing already exists
-      const existingIndex = prev.findIndex(
-        (item) =>
-          (newItem.kind === "product" &&
-            item.kind === "product" &&
-            item.productId === newItem.productId) ||
-          (newItem.kind === "ampas-listing" &&
-            item.kind === "ampas-listing" &&
-            item.ampasListingId === newItem.ampasListingId)
-      );
-
-      if (existingIndex > -1) {
-        const updated = [...prev];
-        const newQty = updated[existingIndex].quantity + newItem.quantity;
-        updated[existingIndex].quantity = newQty;
-        if (newItem.kind === "ampas-listing") {
-          updated[existingIndex].unitPrice = resolveAmpasUnitPrice(
-            newItem.ampasListingId,
-            newQty,
-            newItem.unitPrice
-          );
-        }
-        return updated;
-      }
-
-      // Add as new item
-      const id = `cart-${newItem.kind}-${Date.now()}`;
-      let finalPrice = newItem.unitPrice;
-      if (newItem.kind === "ampas-listing") {
-        finalPrice = resolveAmpasUnitPrice(newItem.ampasListingId, newItem.quantity, newItem.unitPrice);
-      }
-      return [...prev, { ...newItem, id, unitPrice: finalPrice } as CartItem];
-    });
-  };
-
-  const removeItem = (id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  };
-
-  const updateQuantity = (id: string, quantity: number) => {
+  const updateQuantity = useCallback(async (id: string, quantity: number) => {
+    if (!checkAuth()) return;
     if (quantity <= 0) {
-      removeItem(id);
+      await removeItem(id);
       return;
     }
-    setItems((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          let unitPrice = item.unitPrice;
-          if (item.kind === "ampas-listing") {
-            unitPrice = resolveAmpasUnitPrice(item.ampasListingId, quantity, item.unitPrice);
-          }
-          return { ...item, quantity, unitPrice };
-        }
-        return item;
-      })
-    );
-  };
+    try {
+      const res = await updateCartItemQuantityAction(id, quantity);
+      if (res.ok && res.items) {
+        setItems(res.items);
+      }
+    } catch (err) {
+      console.error("Failed to update quantity", err);
+      showToast("Gagal memperbarui jumlah item.", "error");
+    }
+  }, [checkAuth, removeItem]);
 
-  const clearCart = () => {
-    setItems([]);
-  };
+  const clearCart = useCallback(async () => {
+    if (!checkAuth()) return;
+    try {
+      const res = await clearCartAction();
+      if (res.ok) {
+        setItems(res.items);
+        setSelectedIds(new Set());
+      }
+    } catch (err) {
+      console.error("Failed to clear cart", err);
+      showToast("Gagal mengosongkan keranjang.", "error");
+    }
+  }, [checkAuth]);
 
-  const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
+  const refreshCart = useCallback(async () => {
+    if (!user) { setItems([]); return; }
+    try {
+      const cartItems = await fetchCartAction();
+      setItems(cartItems);
+    } catch {
+      setItems([]);
+    }
+  }, [user]);
+
+  const toggleSelect = useCallback((id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const toggleSelectAll = useCallback(() => {
+    setSelectedIds((prev) => {
+      if (prev.size === items.length && items.length > 0) return new Set();
+      return new Set(items.map((item) => item.id));
+    });
+  }, [items]);
+
+  const clearSelection = useCallback(() => {
+    setSelectedIds(new Set());
+  }, []);
+
+  const openCartDrawer = useCallback(() => setIsCartDrawerOpen(true), []);
+  const closeCartDrawer = useCallback(() => setIsCartDrawerOpen(false), []);
+
+  const totalCount = useMemo(() =>
+    items.reduce((acc, item) => acc + item.quantity, 0),
+    [items],
+  );
+
+  const value = useMemo(() => ({
+    items,
+    addItem,
+    removeItem,
+    updateQuantity,
+    clearCart,
+    refreshCart,
+    totalCount,
+    isAdding,
+    selectedIds,
+    toggleSelect,
+    toggleSelectAll,
+    clearSelection,
+    isCartDrawerOpen,
+    openCartDrawer,
+    closeCartDrawer,
+  }), [items, totalCount, addItem, removeItem, updateQuantity, clearCart, refreshCart, isAdding, selectedIds, toggleSelect, toggleSelectAll, clearSelection, isCartDrawerOpen, openCartDrawer, closeCartDrawer]);
 
   return (
-    <CartContext.Provider
-      value={{
-        items,
-        addItem,
-        removeItem,
-        updateQuantity,
-        clearCart,
-        totalCount,
-      }}
-    >
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );

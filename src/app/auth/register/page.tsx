@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
+import { showToast } from "@/lib/toast";
 import { ArrowLeft, UserPlus, User, Mail, Lock, ShieldCheck, MapPin } from "lucide-react";
 import nilokaLogo from "@/public/assets/logo/logo.png";
 import gsap from "gsap";
@@ -18,7 +19,6 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Refs for GSAP
@@ -125,7 +125,11 @@ export default function RegisterPage() {
 
   const validatePassword = (val: string) => {
     if (!val) return "";
-    return val.length >= 6 ? "" : "Kata sandi minimal 6 karakter";
+    if (val.length < 8) return "Kata sandi minimal 8 karakter";
+    if (!/[A-Z]/.test(val)) return "Kata sandi harus mengandung huruf kapital";
+    if (!/[a-z]/.test(val)) return "Kata sandi harus mengandung huruf kecil";
+    if (!/[0-9]/.test(val)) return "Kata sandi harus mengandung angka";
+    return "";
   };
 
   const validateConfirmPassword = (val: string, pass: string) => {
@@ -141,20 +145,21 @@ export default function RegisterPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
 
     if (nameError || emailError || passwordError || confirmPasswordError) {
+      showToast("Periksa kembali data pendaftaran kamu.", "warning");
       return;
     }
 
     setIsSubmitting(true);
-    const success = await register(name, email);
+    const result = await register(name, email, password);
     setIsSubmitting(false);
 
-    if (success) {
+    if (result.ok) {
+      showToast("Akun berhasil dibuat. Selamat datang di NILOKA.", "success");
       router.push("/");
     } else {
-      setError("Email sudah terdaftar.");
+      showToast(result.error || "Pendaftaran gagal. Silakan coba lagi.", "error");
     }
   };
 
@@ -266,12 +271,6 @@ export default function RegisterPage() {
                 Masuk Sekarang <span className="text-[10px]">↗</span>
               </Link>
             </p>
-
-            {error && (
-              <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-700 text-xs font-bold border border-red-100/80 leading-relaxed form-element-item">
-                {error}
-              </div>
-            )}
 
             <form className="space-y-4" onSubmit={handleRegister}>
               {/* Nama Lengkap */}

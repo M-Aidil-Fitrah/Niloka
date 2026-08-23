@@ -1,9 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CartIcon } from "@/components/ui/icons";
-import type { ProductCard } from "@/lib/landing-data";
+import { PriceDisplay } from "@/components/ui/price-display";
+import type { ProductCard } from "@/lib/landing-types";
 
 type BestSellersSectionProps = {
   products: ProductCard[];
@@ -20,11 +21,6 @@ export function BestSellersSection({ products }: BestSellersSectionProps) {
             <span className="font-accent italic text-brand-700"> NILOKA</span>.
           </h2>
         </div>
-        <p className="section-copy">
-          Produk turunan nilam Aceh disiapkan dengan card stabil, harga
-          jelas, badge kecil, dan action belanja yang siap dipakai untuk
-          katalog penuh.
-        </p>
       </div>
 
       <div className="product-grid grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -48,12 +44,16 @@ export function BestSellersSection({ products }: BestSellersSectionProps) {
                 {product.name}
               </h3>
               <div className="mt-5 flex items-center justify-between gap-3">
-                <p className="text-sm font-bold text-ink-900">
-                  {product.price}
-                </p>
-                <Button size="sm">
+                <div className="text-sm font-bold text-ink-900">
+                  <PriceDisplay amount={product.price} />
+                </div>
+                <Link
+                  href="/products"
+                  className="inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 bg-brand-900 text-white-soft hover:bg-brand-700 hover:ring-2 hover:ring-gold-500/40 hover:scale-[1.02] active:scale-[0.98] h-9 px-4 text-sm"
+                  style={{ touchAction: "manipulation" }}
+                >
                   <CartIcon /> Cart
-                </Button>
+                </Link>
               </div>
             </div>
           </Card>

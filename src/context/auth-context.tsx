@@ -1,7 +1,15 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React, { createContext, useContext, useMemo, useCallback } from "react";
+import {
+  getSession,
+  SessionProvider,
+  signIn,
+  signOut,
+  useSession,
+} from "next-auth/react";
+import type { Session } from "next-auth";
+import { registerBuyerAction } from "@/lib/actions/auth-actions";
 
 export type UserRole = "buyer" | "seller" | "admin";
 
@@ -19,142 +27,139 @@ export type AuthUser = {
   };
 };
 
+type AuthResult = { ok: boolean; user?: AuthUser; error?: string };
+
 type AuthContextType = {
   user: AuthUser | null;
   isLoading: boolean;
-  login: (email: string) => Promise<AuthUser | null>;
-  register: (name: string, email: string) => Promise<boolean>;
-  logout: () => void;
+  isLoggingIn: boolean;
+  login: (email: string, password: string) => Promise<AuthResult>;
+  register: (
+    name: string,
+    email: string,
+    password: string,
+  ) => Promise<AuthResult>;
+  logout: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const DEFAULT_USERS: AuthUser[] = [
-  {
-    id: "user-buyer-1",
-    name: "Budi Handoko",
-    email: "buyer@niloka.com",
-    role: "buyer",
-  },
-  {
-    id: "user-seller-1",
-    name: "Ahmad Atsiri (Aceh Aroma House)",
-    email: "seller@niloka.com",
-    role: "seller",
-    sellerId: "seller-aceh-aroma",
-    sellerType: "umkm",
-    location: {
-      province: "Aceh",
-      city: "Aceh Selatan",
-      district: "Tapaktuan",
-    },
-  },
-  {
-    id: "user-admin-1",
-    name: "Siti Rahma (Admin)",
-    email: "admin@niloka.com",
-    role: "admin",
-  },
-];
+function mapSessionUser(session: Session | null | undefined): AuthUser | null {
+  const sessionUser = session?.user;
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const router = useRouter();
+  if (!sessionUser?.id) return null;
 
-  // Load user session and local users DB from localStorage on mount
-  useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem("niloka_auth_user");
-      if (storedUser) {
-        setTimeout(() => {
-          setUser(JSON.parse(storedUser));
-        }, 0);
-      }
+  return {
+    id: sessionUser.id,
+    name: sessionUser.name ?? "Pengguna NILOKA",
+    email: sessionUser.email ?? "",
+    role: sessionUser.role,
+    sellerId: sessionUser.sellerId ?? undefined,
+  };
+}
 
-      // Initialize mock users database in localStorage if not exists
-      const storedDb = localStorage.getItem("niloka_users_db");
-      if (!storedDb) {
-        localStorage.setItem("niloka_users_db", JSON.stringify(DEFAULT_USERS));
-      }
-    } catch (e) {
-      console.error("Failed to load auth session", e);
-    } finally {
-      setIsLoading(false);
+async function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function getFreshSessionUser(): Promise<AuthUser | null> {
+  const retryDelays = [0, 150, 300, 600];
+
+  for (const delay of retryDelays) {
+    if (delay > 0) {
+      await sleep(delay);
     }
+
+    const user = mapSessionUser(await getSession());
+
+    if (user) {
+      return user;
+    }
+  }
+
+  return null;
+}
+
+function AuthBridge({ children }: { children: React.ReactNode }) {
+  const { data: session, status } = useSession();
+
+  const user: AuthUser | null = useMemo(() => {
+    return mapSessionUser(session);
+  }, [session]);
+
+  const login = useCallback(async (
+    email: string,
+    password: string,
+  ): Promise<AuthResult> => {
+    const result = await signIn("credentials", {
+      email,
+      password,
+      redirect: false,
+    });
+
+    if (!result?.ok) {
+      return { ok: false, error: result?.error === "CredentialsSignin" ? "Email atau kata sandi salah." : "Gagal masuk. Silakan coba lagi." };
+    }
+
+    const nextUser = await getFreshSessionUser();
+
+    if (!nextUser) {
+      return { ok: false, error: "Gagal memuat data pengguna. Silakan coba lagi." };
+    }
+
+    return {
+      ok: true,
+      user: nextUser,
+    };
   }, []);
 
-  const login = async (email: string): Promise<AuthUser | null> => {
-    try {
-      const dbStr = localStorage.getItem("niloka_users_db") || JSON.stringify(DEFAULT_USERS);
-      const db: AuthUser[] = JSON.parse(dbStr);
-
-      // Find user by email (case-insensitive)
-      const foundUser = db.find(
-        (u) => u.email.toLowerCase() === email.toLowerCase()
-      );
-
-      if (foundUser) {
-        setUser(foundUser);
-        localStorage.setItem("niloka_auth_user", JSON.stringify(foundUser));
-        return foundUser;
-      }
-
-      return null;
-    } catch (e) {
-      console.error("Login error", e);
-      return null;
-    }
-  };
-
-  const register = async (
+  const register = useCallback(async (
     name: string,
-    email: string
-  ): Promise<boolean> => {
-    try {
-      const dbStr = localStorage.getItem("niloka_users_db") || JSON.stringify(DEFAULT_USERS);
-      const db: AuthUser[] = JSON.parse(dbStr);
+    email: string,
+    password: string,
+  ): Promise<AuthResult> => {
+    const result = await registerBuyerAction({
+      name,
+      email,
+      password,
+    });
 
-      // Check if email already exists
-      const emailExists = db.some(
-        (u) => u.email.toLowerCase() === email.toLowerCase()
-      );
-
-      if (emailExists) {
-        return false;
-      }
-
-      const newUserId = `user-buyer-${Date.now()}`;
-      const newUser: AuthUser = {
-        id: newUserId,
-        name,
-        email,
-        role: "buyer",
-      };
-
-      const updatedDb = [...db, newUser];
-      localStorage.setItem("niloka_users_db", JSON.stringify(updatedDb));
-
-      // Auto login after successful registration
-      setUser(newUser);
-      localStorage.setItem("niloka_auth_user", JSON.stringify(newUser));
-      return true;
-    } catch (e) {
-      console.error("Registration error", e);
-      return false;
+    if (!result.ok) {
+      return { ok: false, error: result.message || "Email sudah terdaftar." };
     }
-  };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem("niloka_auth_user");
-    router.push("/");
-  };
+    const loginResult = await login(email, password);
+    return loginResult;
+  }, [login]);
+
+  const logout = useCallback(async () => {
+    await signOut({
+      callbackUrl: "/",
+      redirect: true,
+    });
+  }, []);
+
+  const value = useMemo(() => ({
+    user,
+    isLoading: status === "loading",
+    isLoggingIn: status !== "authenticated" && status !== "loading",
+    login,
+    register,
+    logout,
+  }), [user, status, login, register, logout]);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
+  );
+}
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  return (
+    <SessionProvider>
+      <AuthBridge>{children}</AuthBridge>
+    </SessionProvider>
   );
 }
 

@@ -1,62 +1,23 @@
 "use client";
 
 import { TrendingUp, ShoppingBag, Award, Clock, ArrowRight, AlertCircle } from "lucide-react";
-import { DashboardStatsCard, showToast } from "../dashboard/dashboard-layout";
+import { DashboardStatsCard } from "../dashboard/dashboard-layout";
+import { showToast } from "@/lib/toast";
 import { formatRupiah } from "@/lib/formatters";
 import type { Product } from "@/lib/contracts";
-
-type Transaction = {
-  id: string;
-  productName: string;
-  buyerName: string;
-  amount: number;
-  date: string;
-  status: "success" | "pending" | "failed";
-};
-
-const recentTransactions: Transaction[] = [
-  {
-    id: "TRX-0982",
-    productName: "Essential Oil Nilam Super",
-    buyerName: "Aroma Therapy Lab",
-    amount: 1450000,
-    date: "6 Juli 2026",
-    status: "success",
-  },
-  {
-    id: "TRX-0981",
-    productName: "Lilin Aromaterapi Nilam & Lavender",
-    buyerName: "Cut Nyak Meutia",
-    amount: 320000,
-    date: "5 Juli 2026",
-    status: "success",
-  },
-  {
-    id: "TRX-0980",
-    productName: "Ampas Nilam Kering",
-    buyerName: "Pupuk Organik Makmur",
-    amount: 2500000,
-    date: "4 Juli 2026",
-    status: "success",
-  },
-  {
-    id: "TRX-0979",
-    productName: "Parfum Nilam Aceh Premium",
-    buyerName: "Tengku Iskandar",
-    amount: 850000,
-    date: "2 Juli 2026",
-    status: "success",
-  },
-];
 
 type SellerStatsProps = {
   products?: Product[];
   totalSales: number;
   totalProducts: number;
   pendingPassports: number;
+  ratingAverage: number;
+  totalReviews: number;
+  dailySales: { day: string; amount: number }[];
+  recentTransactions: { id: string; productName: string; buyerName: string; amount: number; date: string; status: "success" | "pending" | "failed" }[];
 };
 
-export function SellerStats({ products = [], totalSales, totalProducts, pendingPassports }: SellerStatsProps) {
+export function SellerStats({ products = [], totalSales, totalProducts, pendingPassports, ratingAverage, totalReviews, dailySales, recentTransactions }: SellerStatsProps) {
   const lowStockProducts = products.filter((p) => p.stock <= 3);
 
   return (
@@ -95,9 +56,9 @@ export function SellerStats({ products = [], totalSales, totalProducts, pendingP
         />
         <DashboardStatsCard
           title="Rating Kepuasan"
-          value="98.4%"
+          value={totalReviews > 0 ? `${(ratingAverage * 20).toFixed(1)}%` : "—"}
           icon={Award}
-          trend={{ type: "up", label: "Dari 84 ulasan" }}
+          trend={{ type: totalReviews > 0 ? "up" : "down", label: totalReviews > 0 ? `Dari ${totalReviews} ulasan` : "Belum ada ulasan" }}
           sparkline="M0,5 Q25,25 50,5 T75,20 T100,10"
           theme="gold"
         />
@@ -132,46 +93,32 @@ export function SellerStats({ products = [], totalSales, totalProducts, pendingP
             </div>
           </div>
 
-          {/* Simple Vector Mock Chart */}
-          <div className="h-56 w-full mt-6 relative flex items-end">
-            {/* Background Grid Lines */}
-            <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20">
-              <div className="border-b border-ink-900 w-full" />
-              <div className="border-b border-ink-900 w-full" />
-              <div className="border-b border-ink-900 w-full" />
-              <div className="border-b border-ink-900 w-full" />
-            </div>
-
-            {/* SVG Plot */}
-            <svg className="w-full h-full absolute inset-0 text-brand-900" viewBox="0 0 500 200" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--brand-900)" stopOpacity="0.15" />
-                  <stop offset="100%" stopColor="var(--brand-900)" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M0,180 C50,150 100,160 150,110 C200,60 250,90 300,50 C350,10 400,60 450,30 L500,45 L500,200 L0,200 Z"
-                fill="url(#chartGrad)"
-              />
-              <path
-                d="M0,180 C50,150 100,160 150,110 C200,60 250,90 300,50 C350,10 400,60 450,30 L500,45"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-              />
-              {/* Highlight Nodes */}
-              <circle cx="150" cy="110" r="5" className="fill-gold-500 stroke-2 stroke-white-soft" />
-              <circle cx="300" cy="50" r="5" className="fill-gold-500 stroke-2 stroke-white-soft" />
-              <circle cx="450" cy="30" r="5" className="fill-gold-500 stroke-2 stroke-white-soft" />
-            </svg>
-
-            {/* Labels */}
-            <div className="absolute bottom-2 left-2 text-[9px] font-bold text-ink-600">Minggu 1</div>
-            <div className="absolute bottom-2 left-1/3 text-[9px] font-bold text-ink-600">Minggu 2</div>
-            <div className="absolute bottom-2 left-2/3 text-[9px] font-bold text-ink-600">Minggu 3</div>
-            <div className="absolute bottom-2 right-2 text-[9px] font-bold text-ink-600">Hari Ini</div>
+          {/* Data-driven Sales Chart */}
+          <div className="h-56 w-full mt-6 flex items-end gap-1.5">
+            {dailySales.length === 0 ? (
+              <div className="w-full h-full flex items-center justify-center">
+                <p className="text-xs text-ink-500">Belum ada data penjualan.</p>
+              </div>
+            ) : (
+              (() => {
+                const maxAmount = Math.max(1, ...dailySales.map((d) => d.amount));
+                return dailySales.map((d, i) => {
+                  const heightPct = (d.amount / maxAmount) * 100;
+                  return (
+                    <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end group relative">
+                      <div className="absolute bottom-full mb-1 bg-brand-950 text-white text-[9px] font-bold px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                        Rp{d.amount.toLocaleString("id-ID")}
+                      </div>
+                      <div
+                        style={{ height: `${heightPct}%` }}
+                        className="w-full max-w-[32px] rounded-t bg-brand-900/80 hover:bg-brand-900 transition-colors cursor-pointer"
+                      />
+                      <span className="text-[7px] font-bold text-ink-600 truncate w-full text-center">{d.day}</span>
+                    </div>
+                  );
+                });
+              })()
+            )}
           </div>
         </div>
 
@@ -183,24 +130,28 @@ export function SellerStats({ products = [], totalSales, totalProducts, pendingP
           </div>
 
           <div className="mt-4 flex-1 space-y-4">
-            {recentTransactions.map((trx) => (
-              <div key={trx.id} className="flex justify-between items-center gap-3 text-xs pb-3.5 border-b border-line/30 last:border-b-0 last:pb-0">
-                <div className="space-y-0.5 min-w-0">
-                  <span className="font-extrabold text-brand-950 block truncate">{trx.productName}</span>
-                  <div className="flex items-center gap-1.5 text-[10px] text-ink-600">
-                    <span className="font-bold">{trx.id}</span>
-                    <span>•</span>
-                    <span>{trx.buyerName}</span>
+            {recentTransactions.length === 0 ? (
+              <p className="text-xs text-ink-500 py-8 text-center">Belum ada transaksi.</p>
+            ) : (
+              recentTransactions.map((trx) => (
+                <div key={trx.id} className="flex justify-between items-center gap-3 text-xs pb-3.5 border-b border-line/30 last:border-b-0 last:pb-0">
+                  <div className="space-y-0.5 min-w-0">
+                    <span className="font-extrabold text-brand-950 block truncate">{trx.productName}</span>
+                    <div className="flex items-center gap-1.5 text-[10px] text-ink-600">
+                      <span className="font-bold">{trx.id.slice(0, 12)}</span>
+                      <span>•</span>
+                      <span>{trx.buyerName}</span>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="font-extrabold text-brand-950 block">{formatRupiah(trx.amount)}</span>
+                    <span className="text-[9px] font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200/50 px-2 py-0.5 rounded-md block mt-1 text-center">
+                      {trx.status === "success" ? "Sukses" : trx.status === "pending" ? "Menunggu" : "Gagal"}
+                    </span>
                   </div>
                 </div>
-                <div className="text-right shrink-0">
-                  <span className="font-extrabold text-brand-950 block">{formatRupiah(trx.amount)}</span>
-                  <span className="text-[9px] font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200/50 px-2 py-0.5 rounded-md block mt-1 text-center">
-                    Sukses
-                  </span>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
 
           <button className="w-full mt-6 py-2.5 bg-cream-100 hover:bg-cream-200 border border-line text-brand-950 font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer">

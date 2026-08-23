@@ -1,8 +1,14 @@
-import dynamic from "next/dynamic";
-import { getPublishedProducts, getBundles, getSellers } from "@/lib/mock-queries";
+import nextDynamic from "next/dynamic";
+import {
+  getBundlesDto,
+  getPublishedProductsDto,
+  getSellersDto,
+} from "@/lib/dal/marketplace";
 import { BundleSkeleton } from "@/components/ui/skeletons";
 
-const BundleShell = dynamic(
+export const dynamic = "force-dynamic";
+
+const BundleShell = nextDynamic(
   () => import("@/components/catalog/bundle-shell").then((mod) => mod.BundleShell),
   {
     loading: () => <BundleSkeleton />,
@@ -15,9 +21,11 @@ export const metadata = {
 };
 
 export default async function BundlesPage() {
-  const products = getPublishedProducts();
-  const bundles = getBundles();
-  const sellers = getSellers();
+  const [products, bundles, sellers] = await Promise.all([
+    getPublishedProductsDto(),
+    getBundlesDto(),
+    getSellersDto(),
+  ]);
 
   return <BundleShell products={products} bundles={bundles} sellers={sellers} />;
 }

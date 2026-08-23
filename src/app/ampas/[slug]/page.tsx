@@ -3,27 +3,21 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  getAmpasListingBySlug,
-  getSellerById,
-  getActiveAmpasListings,
-} from "@/lib/mock-queries";
+  getAmpasListingBySlugDto,
+  getSellerByIdDto,
+} from "@/lib/dal/marketplace";
 import { AmpasDetailInfo } from "@/components/ampas/ampas-detail-info";
 import { ChevronLeftIcon } from "@/components/ui/icons";
+
+export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-export async function generateStaticParams() {
-  const listings = getActiveAmpasListings();
-  return listings.map((listing) => ({
-    slug: listing.slug,
-  }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const listing = getAmpasListingBySlug(slug);
+  const listing = await getAmpasListingBySlugDto(slug);
 
   if (!listing) {
     return {
@@ -44,13 +38,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AmpasDetailPage({ params }: Props) {
   const { slug } = await params;
-  const listing = getAmpasListingBySlug(slug);
+  const listing = await getAmpasListingBySlugDto(slug);
 
   if (!listing) {
     notFound();
   }
 
-  const seller = getSellerById(listing.sellerId);
+  const seller = await getSellerByIdDto(listing.sellerId);
 
   if (!seller) {
     notFound();

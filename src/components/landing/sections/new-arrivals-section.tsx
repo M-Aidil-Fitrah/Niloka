@@ -1,25 +1,17 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CartIcon } from "@/components/ui/icons";
-import { getPublishedProducts } from "@/lib/mock-queries";
-import { formatRupiah } from "@/lib/formatters";
+import { PriceDisplay } from "@/components/ui/price-display";
+import type { ProductCard } from "@/lib/landing-types";
 
-export function NewArrivalsSection() {
-  const newArrivals = getPublishedProducts()
-    .filter((product) => product.tags.includes("new-arrival"))
-    .map((product) => ({
-      id: product.id,
-      name: product.name,
-      tag: "New arrival",
-      price: formatRupiah(product.price.amount),
-      originalPrice: product.originalPrice ? formatRupiah(product.originalPrice.amount) : undefined,
-      imageUrl: product.image.src,
-      imageAlt: product.image.alt,
-    }));
+type NewArrivalsSectionProps = {
+  products: ProductCard[];
+};
 
-  if (newArrivals.length === 0) {
+export function NewArrivalsSection({ products }: NewArrivalsSectionProps) {
+  if (products.length === 0) {
     return null;
   }
 
@@ -33,13 +25,10 @@ export function NewArrivalsSection() {
             <span className="font-accent italic text-brand-700"> NILOKA</span>.
           </h2>
         </div>
-        <p className="section-copy">
-          Produk nilam terbaru yang segar dari penyulingan dan UMKM terkurasi di Aceh.
-        </p>
       </div>
 
       <div className="product-grid grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {newArrivals.map((product) => (
+        {products.map((product) => (
           <Card className="product-card overflow-hidden" key={product.id}>
             <div className="relative aspect-[4/3] bg-cream-100">
               <Image
@@ -61,17 +50,21 @@ export function NewArrivalsSection() {
               <div className="mt-5 flex items-center justify-between gap-3">
                 <div className="flex items-baseline gap-2 flex-wrap">
                   <span className="text-sm font-bold text-ink-900">
-                    {product.price}
+                    <PriceDisplay amount={product.price} />
                   </span>
                   {product.originalPrice && (
                     <span className="text-xs text-ink-600/50 line-through font-semibold">
-                      {product.originalPrice}
+                      <PriceDisplay amount={product.originalPrice} showTooltip={false} />
                     </span>
                   )}
                 </div>
-                <Button size="sm">
+                <Link
+                  href="/products"
+                  className="inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 bg-brand-900 text-white-soft hover:bg-brand-700 hover:ring-2 hover:ring-gold-500/40 hover:scale-[1.02] active:scale-[0.98] h-9 px-4 text-sm"
+                  style={{ touchAction: "manipulation" }}
+                >
                   <CartIcon /> Cart
-                </Button>
+                </Link>
               </div>
             </div>
           </Card>

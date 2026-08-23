@@ -2,33 +2,27 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
-  getProductBySlug,
-  getPassportByProductId,
-  getSellerById,
-  getReviewsForProduct,
-  getPublishedProducts,
-  getPromosForSeller,
-} from "@/lib/mock-queries";
+  getPassportByProductIdDto,
+  getProductBySlugDto,
+  getPromosForSellerDto,
+  getReviewsForProductDto,
+  getSellerByIdDto,
+} from "@/lib/dal/marketplace";
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ProductInfo } from "@/components/catalog/product-info";
 import { PassportSummary } from "@/components/catalog/passport-summary";
 import { ProductReviews } from "@/components/catalog/product-reviews";
 import { ChevronLeftIcon } from "@/components/ui/icons";
 
+export const dynamic = "force-dynamic";
+
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-export async function generateStaticParams() {
-  const products = getPublishedProducts();
-  return products.map((product) => ({
-    slug: product.slug,
-  }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlugDto(slug);
 
   if (!product) {
     return {
@@ -44,16 +38,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlugDto(slug);
 
   if (!product) {
     notFound();
   }
 
-  const passport = getPassportByProductId(product.id);
-  const seller = getSellerById(product.sellerId);
-  const reviews = getReviewsForProduct(product.id);
-  const promos = getPromosForSeller(product.sellerId);
+  const [passport, seller, reviews, promos] = await Promise.all([
+    getPassportByProductIdDto(product.id),
+    getSellerByIdDto(product.sellerId),
+    getReviewsForProductDto(product.id),
+    getPromosForSellerDto(product.sellerId),
+  ]);
 
   if (!seller) {
     notFound();

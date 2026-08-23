@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
-import { getPublishedProducts, getActiveAmpasListings } from "@/lib/mock-queries";
+import nextDynamic from "next/dynamic";
+import {
+  getActiveAmpasListingsDto,
+  getPublicPromoSuggestionsDto,
+  getPublishedProductsDto,
+} from "@/lib/dal/marketplace";
 import { SectionShell } from "@/components/ui/section-shell";
 import { CheckoutSkeleton } from "@/components/ui/skeletons";
+import { requireUser } from "@/lib/auth/session";
 
-// Lazy load CheckoutShell with SSR enabled
-const CheckoutShell = dynamic(
+export const dynamic = "force-dynamic";
+
+const CheckoutShell = nextDynamic(
   () => import("@/components/checkout/checkout-shell").then((m) => m.CheckoutShell),
   {
     loading: () => <CheckoutSkeleton />,
@@ -14,22 +20,31 @@ const CheckoutShell = dynamic(
 );
 
 export const metadata: Metadata = {
-  title: "Keranjang & Checkout - NILOKA",
-  description: "Kelola keranjang belanja produk nilam dan ajukan pembayaran aman tersertifikasi melalui Midtrans gateway mock.",
+  title: "Checkout - NILOKA",
+  description: "Lengkapi alamat, pilih kurir, dan bayar aman melalui Midtrans Core.",
 };
 
-export default function CheckoutPage() {
-  const products = getPublishedProducts();
-  const listings = getActiveAmpasListings();
+type CheckoutPageProps = {
+  searchParams: Promise<{ selected?: string }>;
+};
+
+export default async function CheckoutPage({ searchParams }: CheckoutPageProps) {
+  await requireUser();
+  const [products, listings, promos, sp] = await Promise.all([
+    getPublishedProductsDto(),
+    getActiveAmpasListingsDto(),
+    getPublicPromoSuggestionsDto(),
+    searchParams,
+  ]);
 
   return (
     <SectionShell
       eyebrow="Transaksi Niloka"
-      title="Keranjang & Checkout"
-      description="Tinjau daftar belanjaan Anda, lengkapi alamat pengiriman, dan lakukan simulasi pembayaran aman."
+      title="Checkout"
+      description="Lengkapi data pengiriman dan lakukan pembayaran aman melalui Midtrans Core."
     >
       <div className="mt-8">
-        <CheckoutShell products={products} ampasListings={listings} />
+        <CheckoutShell products={products} ampasListings={listings} promos={promos} selectedIds={sp.selected?.split(",").filter(Boolean) ?? []} />
       </div>
     </SectionShell>
   );

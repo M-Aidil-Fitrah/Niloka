@@ -80,8 +80,21 @@ export type BundleType = "single-seller" | "cross-seller";
 
 export type CartItemKind = "product" | "ampas-listing";
 export type OrderStatus = "draft" | "pending-payment" | "paid" | "fulfilled";
+export type PaymentStatus = "pending" | "paid" | "failed" | "expired";
+export type PaymentMethod =
+  | "qris"
+  | "virtual-account"
+  | "ewallet"
+  | "manual-transfer";
+export type OrderFulfillmentStatus =
+  | "pending-payment"
+  | "ready-to-process"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
 
-export type AdminValidationTarget = "seller" | "product" | "nilam-passport";
+export type AdminValidationTarget = "seller" | "product" | "nilam-passport" | "ampas-listing";
 export type AdminValidationStatus = "queued" | "approved" | "rejected";
 
 export type Seller = {
@@ -126,6 +139,8 @@ export type Product = {
   featuredRank: number;
   createdAt: string;
   updatedAt: string;
+  sellerName?: string;
+  sellerSlug?: string;
 };
 
 export type NilamPassport = {
@@ -242,6 +257,107 @@ export type OrderSummary = {
   grandTotal: Money;
 };
 
+export type OrderShippingInfo = {
+  receiverName: string;
+  receiverPhone: string;
+  address: string;
+  city: string;
+  province: string;
+  courierCode: string;
+  courierName: string;
+};
+
+export type OrderLineItem = {
+  id: string;
+  kind: CartItemKind;
+  productId: ProductId | null;
+  ampasListingId: AmpasListingId | null;
+  sellerId: SellerId;
+  name: string;
+  quantity: number;
+  unitPrice: Money;
+  subtotal: Money;
+  imageSrc?: string;
+};
+
+export type OrderPayment = {
+  id: string;
+  provider: string;
+  method: PaymentMethod;
+  status: PaymentStatus;
+  amount: Money;
+  externalId: string;
+  transactionId: string;
+  transactionStatus: string;
+  fraudStatus: string;
+  vaNumber: string;
+  qrString: string;
+  qrUrl: string;
+  deeplinkUrl: string;
+  snapToken: string;
+  paidAt: string;
+  expiredAt: string;
+  lastStatusSyncedAt: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PaymentInstruction = {
+  method: PaymentMethod;
+  status: "pending" | "paid" | "failed" | "expired";
+  amount: Money;
+  title: string;
+  description: string;
+  qrString: string;
+  qrUrl: string;
+  vaNumber: string;
+  deeplinkUrl: string;
+  snapToken?: string;
+  snapRedirectUrl?: string;
+  expiresAt: string;
+};
+
+export type OrderFulfillment = {
+  id: string;
+  sellerId: SellerId;
+  sellerName: string;
+  status: OrderFulfillmentStatus;
+  trackingNumber: string;
+  shippingNote: string;
+  shippedAt: string;
+  deliveredAt: string;
+  updatedAt: string;
+};
+
+export type OrderTracking = {
+  id: OrderId;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  createdAt: string;
+  updatedAt: string;
+  paymentExpiresAt: string;
+  subtotal: Money;
+  platformFee: Money;
+  shippingEstimate: Money;
+  discount: Money;
+  promoCode: string;
+  grandTotal: Money;
+  shipping: OrderShippingInfo;
+  items: OrderLineItem[];
+  payments: OrderPayment[];
+  fulfillments: OrderFulfillment[];
+};
+
+export type SellerFinanceSummary = {
+  sellerId: SellerId;
+  grossRevenue: Money;
+  platformCommission: Money;
+  netRevenue: Money;
+  paidOrderCount: number;
+  pendingOrderCount: number;
+  fulfilledOrderCount: number;
+};
+
 export type AdminValidationItem = {
   id: AdminValidationItemId;
   target: AdminValidationTarget;
@@ -252,7 +368,7 @@ export type AdminValidationItem = {
   notes: string;
 };
 
-export type AiProvider = "gemini" | "groq" | "mock";
+export type AiProvider = "gemini" | "groq";
 
 export type ChatRole = "user" | "assistant";
 
@@ -268,7 +384,22 @@ export type ChatProductSuggestion = {
   price: Money;
   href: string;
   reason: string;
+  imageUrl?: string;
 };
+
+export type ChatIntent =
+  | "greeting"
+  | "product_search"
+  | "product_detail"
+  | "passport_info"
+  | "ampas_info"
+  | "promo_info"
+  | "seller_info"
+  | "article_info"
+  | "order_help"
+  | "review_info"
+  | "bundle_info"
+  | "general_niloka";
 
 export type ChatRequest = {
   messages: ChatMessage[];
@@ -276,9 +407,11 @@ export type ChatRequest = {
 
 export type ChatResponse = {
   answerMarkdown: string;
-  providerUsed: AiProvider;
+  providerUsed?: AiProvider;
   suggestions: ChatProductSuggestion[];
   refused: boolean;
+  intent?: ChatIntent;
+  errorCode?: string;
 };
 
 export type ProductDescriptionTone = "premium" | "educational" | "concise";
@@ -331,4 +464,3 @@ export type Article = {
   readTime: string;
   tags: string[];
 };
-

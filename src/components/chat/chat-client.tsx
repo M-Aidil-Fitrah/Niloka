@@ -5,37 +5,24 @@ import { useSearchParams } from "next/navigation";
 import { ChatService, type ChatThread } from "@/lib/services/chat-service";
 import { BuyerChatView } from "./buyer-chat-view";
 import { SellerChatView } from "./seller-chat-view";
+import { useAuth } from "@/context/auth-context";
+import { useIsMobile } from "@/lib/hooks/use-media-query";
 
 export function ChatClient() {
   const searchParams = useSearchParams();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { user } = useAuth();
 
   const [threads, setThreads] = useState<ChatThread[]>([]);
-  const [currentSellerId, setCurrentSellerId] = useState<string | null>(null);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [inputText, setInputText] = useState("");
-  const [isMobileView, setIsMobileView] = useState(false);
   const [showMobileChat, setShowMobileChat] = useState(false);
+  const isMobileView = useIsMobile(1024);
 
   // Safely get role and seller ID from ChatService
   const modeParam = searchParams.get("mode");
   const currentUserRole = modeParam === "seller" ? "seller" : "buyer";
-
-  useEffect(() => {
-    setTimeout(() => {
-      setCurrentSellerId(ChatService.getCurrentSellerId());
-    }, 0);
-  }, []);
-
-  // Detect mobile viewport
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobileView(window.innerWidth < 1024);
-    };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  const currentSellerId = currentUserRole === "seller" ? user?.sellerId ?? null : null;
 
   // Subscribe to threads updates
   useEffect(() => {
@@ -55,9 +42,7 @@ export function ChatClient() {
       ChatService.getOrCreateThread(sellerId, { productId, listingId }).then(
         (thread) => {
           setActiveThreadId(thread.id);
-          if (isMobileView) {
-            setShowMobileChat(true);
-          }
+          setShowMobileChat(true);
           // Clear parameters to keep URL clean
           window.history.replaceState({}, document.title, "/chat");
         },
@@ -79,10 +64,7 @@ export function ChatClient() {
             setActiveThreadId(sorted[0].id);
           }
         } else {
-          // Default for buyer (show first thread)
-          if (currentThreads.length > 0 && !activeThreadId) {
-            setActiveThreadId(currentThreads[0].id);
-          }
+          // Default for buyer: do not auto-select any thread to show list first
         }
       });
     }
@@ -122,11 +104,9 @@ export function ChatClient() {
       ChatService.deleteThread(threadId).then(() => {
         if (activeThreadId === threadId) {
           ChatService.getThreads().then((currentThreads) => {
-            const role = ChatService.getCurrentUserRole();
-            const sellerId = ChatService.getCurrentSellerId();
             const filtered =
-              role === "seller" && sellerId
-                ? currentThreads.filter((t) => t.sellerId === sellerId)
+              currentUserRole === "seller" && currentSellerId
+                ? currentThreads.filter((t) => t.sellerId === currentSellerId)
                 : currentThreads;
 
             const sorted = [...filtered].sort(
@@ -135,7 +115,12 @@ export function ChatClient() {
                 new Date(a.updatedAt).getTime(),
             );
 
-            setActiveThreadId(sorted[0]?.id || null);
+            if (currentUserRole === "seller") {
+              setActiveThreadId(sorted[0]?.id || null);
+            } else {
+              setActiveThreadId(null);
+              setShowMobileChat(false);
+            }
           });
         }
       });
@@ -167,11 +152,18 @@ export function ChatClient() {
 
   return (
     <BuyerChatView
+      displayedThreads={threads}
+      activeThreadId={activeThreadId}
+      setActiveThreadId={setActiveThreadId}
       activeThread={activeThread}
       inputText={inputText}
       setInputText={setInputText}
       handleSendMessage={handleSendMessage}
+      handleDeleteThread={handleDeleteThread}
       messagesEndRef={messagesEndRef}
+      isMobileView={isMobileView}
+      showMobileChat={showMobileChat}
+      setShowMobileChat={setShowMobileChat}
     />
   );
 }

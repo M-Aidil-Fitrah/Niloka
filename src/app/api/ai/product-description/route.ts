@@ -1,11 +1,45 @@
 import type {
   ProductDescriptionRequest,
-  ProductDescriptionResponse,
 } from "@/lib/contracts";
+import { z } from "zod";
 import { checkProductDescriptionGuardrail } from "@/lib/ai/guardrails";
 import { normalizeProductDescription } from "@/lib/ai/normalizers";
-import { generateAiText } from "@/lib/ai/providers";
+import {
+  AiProviderError,
+  generateAiText,
+  getSafeAiErrorMessage,
+} from "@/lib/ai/providers";
 import { buildProductDescriptionPrompt } from "@/lib/ai/prompts";
+import { getCurrentUser } from "@/lib/auth/session";
+import { checkRateLimit } from "@/lib/rate-limit";
+
+const productDescriptionSchema = z.object({
+  productName: z.string(),
+  form: z.enum([
+    "essential-oil",
+    "roll-on",
+    "soap",
+    "diffuser",
+    "perfume",
+    "body-oil",
+    "bundle",
+  ]),
+  origin: z.string(),
+  aromaProfile: z.string(),
+  functions: z.array(
+    z.enum([
+      "relaxation",
+      "focus",
+      "sleep-support",
+      "skin-care",
+      "home-fragrance",
+      "gift",
+    ]),
+  ),
+  safetyNotes: z.string(),
+  targetAudience: z.string(),
+  tone: z.enum(["premium", "educational", "concise"]).default("premium"),
+});
 
 function getMissingFields(input: ProductDescriptionRequest): string[] {
   const missingFields: string[] = [];
@@ -33,27 +67,39 @@ function getMissingFields(input: ProductDescriptionRequest): string[] {
 }
 
 export async function POST(request: Request) {
-  const payload: ProductDescriptionRequest = await request.json();
+  const user = await getCurrentUser();
+  if (!user) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const ip = request.headers.get("x-forwarded-for") ?? "unknown";
+  const rateCheck = checkRateLimit(`ai-desc:${user.id}:${ip}`, 10, 60_000);
+  if (!rateCheck.allowed) {
+    return Response.json(
+      { error: "Terlalu banyak permintaan. Silakan coba lagi dalam 1 menit." },
+      { status: 429 },
+    );
+  }
+
+  let payload: ProductDescriptionRequest;
+  try {
+    payload = productDescriptionSchema.parse(await request.json());
+  } catch {
+    return Response.json(
+      { error: "Payload request tidak valid.", errorCode: "INVALID_PAYLOAD" },
+      { status: 400 },
+    );
+  }
+
   const missingFields = getMissingFields(payload);
 
   if (missingFields.length > 0) {
     return Response.json(
       {
-        providerUsed: "mock",
-        shortDescription: "",
-        fullDescriptionMarkdown: "",
-        suggestedTags: [],
-        suggestedFunctions: [],
-        passportDraftSuggestion: {
-          origin: payload.origin,
-          aromaProfile: [],
-          functions: [],
-          usage: "",
-          safetyNotes: payload.safetyNotes,
-        },
-        safetyNotice: payload.safetyNotes,
+        error: `Lengkapi data berikut sebelum memakai AI: ${missingFields.join(", ")}.`,
+        errorCode: "MISSING_REQUIRED_FIELDS",
         missingFields,
-      } satisfies ProductDescriptionResponse,
+      },
       { status: 400 },
     );
   }
@@ -70,40 +116,36 @@ export async function POST(request: Request) {
   if (!guardrail.allowed) {
     return Response.json(
       {
-        providerUsed: "mock",
-        shortDescription: "",
-        fullDescriptionMarkdown: "",
-        suggestedTags: [],
-        suggestedFunctions: [],
-        passportDraftSuggestion: {
-          origin: payload.origin,
-          aromaProfile: [],
-          functions: [],
-          usage: "",
-          safetyNotes: payload.safetyNotes,
-        },
-        safetyNotice: payload.safetyNotes,
-        missingFields: [guardrail.reason],
-      } satisfies ProductDescriptionResponse,
+        error: guardrail.reason,
+        errorCode: "GUARDRAIL_BLOCKED",
+      },
       { status: 400 },
     );
   }
 
-  const mockMarkdown = [
-    `**${payload.productName}** menghadirkan karakter nilam Aceh dari ${payload.origin} dengan profil aroma ${payload.aromaProfile}.`,
-    "",
-    "Produk ini cocok untuk pengguna yang mencari pengalaman natural, transparan, dan mudah dipahami melalui data Nilam Passport.",
-    "",
-    "- Dibuat untuk kebutuhan yang sesuai dengan fungsi produk yang dipilih.",
-    "- Informasi asal bahan dan catatan keamanan tetap perlu diverifikasi sebelum publikasi.",
-    "- Tidak memuat klaim sertifikasi resmi atau klaim medis.",
-  ].join("\n");
-  const result = await generateAiText(
-    buildProductDescriptionPrompt(payload),
-    mockMarkdown,
-  );
+  try {
+    const result = await generateAiText(buildProductDescriptionPrompt(payload));
 
-  return Response.json(
-    normalizeProductDescription(payload, result.text, result.providerUsed),
-  );
+    return Response.json(
+      normalizeProductDescription(payload, result.text, result.providerUsed),
+    );
+  } catch (error) {
+    if (error instanceof AiProviderError) {
+      return Response.json(
+        {
+          error: getSafeAiErrorMessage(error),
+          errorCode: error.code,
+        },
+        { status: 503 },
+      );
+    }
+
+    return Response.json(
+      {
+        error: "Layanan AI sedang tidak tersedia. Silakan coba beberapa saat lagi.",
+        errorCode: "AI_FALLBACK_FAILED",
+      },
+      { status: 503 },
+    );
+  }
 }

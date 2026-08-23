@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
-import { getPublishedProducts, getProductCategories } from "@/lib/mock-queries";
+import nextDynamic from "next/dynamic";
+import {
+  getProductCategoriesDto,
+  getPublicPromoSuggestionsDto,
+  getPublishedProductsDto,
+  getBundlesDto,
+  getSellersDto,
+} from "@/lib/dal/marketplace";
 import { SectionShell } from "@/components/ui/section-shell";
 import { CatalogSkeleton } from "@/components/ui/skeletons";
 
+export const dynamic = "force-dynamic";
+
 // Dynamically import CatalogShell with Server-Side Rendering enabled but chunking the Client JS
-const CatalogShell = dynamic(
+const CatalogShell = nextDynamic(
   () => import("@/components/catalog/catalog-shell").then((m) => m.CatalogShell),
   {
     loading: () => <CatalogSkeleton />,
@@ -18,20 +26,33 @@ export const metadata: Metadata = {
   description: "Jelajahi produk turunan minyak nilam Aceh berkualitas tinggi, mulai dari minyak atsiri murni, roll-on aromaterapi, sabun artisan, hingga lilin wangi alami.",
 };
 
-export default function ProductsPage() {
-  const products = getPublishedProducts();
-  const categories = getProductCategories();
+export default async function ProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string }>;
+}) {
+  const { search } = await searchParams;
+  const [products, categories, promos, bundles, sellers] = await Promise.all([
+    getPublishedProductsDto({ searchQuery: search }),
+    getProductCategoriesDto(),
+    getPublicPromoSuggestionsDto(),
+    getBundlesDto(),
+    getSellersDto(),
+  ]);
 
   return (
     <SectionShell
       eyebrow="Marketplace"
       title="Katalog Produk Nilam"
-      description="Koleksi produk berkualitas tinggi langsung dari produsen lokal Aceh yang terverifikasi."
     >
       <div className="mt-8">
         <CatalogShell
           products={products}
           categories={categories}
+          promos={promos}
+          bundles={bundles}
+          sellers={sellers}
+          initialSearchQuery={search ?? ""}
         />
       </div>
     </SectionShell>

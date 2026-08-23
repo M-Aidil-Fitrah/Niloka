@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Ticket, Copy, Check } from "lucide-react";
-import { formatRupiah } from "@/lib/formatters";
+import { CheckCircle, ShoppingCart, Ticket, Copy, Check, Store } from "lucide-react";
+import { PriceDisplay } from "@/components/ui/price-display";
 import { MapPinIcon, StarIcon } from "@/components/ui/icons";
 import type { Product, Seller, Promo } from "@/lib/contracts";
 import { useCart } from "@/context/cart-context";
@@ -26,59 +27,37 @@ const tagLabels: Record<string, string> = {
 
 export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) {
   const { addItem } = useCart();
+  const router = useRouter();
   const [isAdded, setIsAdded] = useState(false);
+  const [isBuyingNow, setIsBuyingNow] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
-
-  const [localProduct, setLocalProduct] = useState<Product>(product);
-  const [localSeller, setLocalSeller] = useState<Seller>(seller);
-  const [localPromos, setLocalPromos] = useState<Promo[]>(promos);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedProds = localStorage.getItem("niloka_products");
-      const storedSellers = localStorage.getItem("niloka_sellers");
-      const storedPromos = localStorage.getItem("niloka_promos");
-      setTimeout(() => {
-        if (storedProds) {
-          const parsed = JSON.parse(storedProds) as Product[];
-          const found = parsed.find((p) => p.id === product.id);
-          if (found) {
-            setLocalProduct(found);
-          }
-        }
-        if (storedSellers) {
-          const parsedS = JSON.parse(storedSellers) as Seller[];
-          const foundS = parsedS.find((s) => s.id === seller.id);
-          if (foundS) {
-            setLocalSeller(foundS);
-          }
-        }
-        if (storedPromos) {
-          const parsedP = JSON.parse(storedPromos) as Promo[];
-          const filtered = parsedP.filter(
-            (promo) =>
-              promo.status === "active" &&
-              promo.sellerId === product.sellerId &&
-              (promo.productIds.length === 0 || promo.productIds.includes(product.id))
-          );
-          setLocalPromos(filtered);
-        }
-      }, 0);
-    }
-  }, [product.id, seller.id, product.sellerId]);
 
   const handleAddToCart = () => {
     addItem({
       kind: "product",
-      productId: localProduct.id,
+      productId: product.id,
       ampasListingId: null,
       quantity: 1,
-      unitPrice: localProduct.price,
+      unitPrice: product.price,
     });
     setIsAdded(true);
     setTimeout(() => {
       setIsAdded(false);
     }, 2000);
+  };
+
+  const handleBuyNow = () => {
+    setIsBuyingNow(true);
+    addItem({
+      kind: "product",
+      productId: product.id,
+      ampasListingId: null,
+      quantity: 1,
+      unitPrice: product.price,
+    }, true);
+    setTimeout(() => {
+      router.push("/checkout");
+    }, 300);
   };
 
   const handleCopyCode = (code: string) => {
@@ -90,9 +69,9 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
   return (
     <div className="flex flex-col">
       {/* Badges */}
-      {localProduct.tags.length > 0 && (
+      {product.tags.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {localProduct.tags.map((tag) => (
+          {product.tags.map((tag) => (
             <Badge key={tag} tone={tag === "best-seller" ? "gold" : "brand"}>
               {tagLabels[tag] ?? tag}
             </Badge>
@@ -102,21 +81,21 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
 
       {/* Title */}
       <h1 className="mt-4 text-3xl font-bold leading-tight text-brand-950 sm:text-4xl">
-        {localProduct.name}
+        {product.name}
       </h1>
 
       {/* Price */}
       <div className="mt-3 flex items-baseline gap-3 flex-wrap">
         <span className="text-3xl font-extrabold text-brand-900">
-          {formatRupiah(localProduct.price.amount)}
+          <PriceDisplay amount={product.price.amount} />
         </span>
-        {localProduct.originalPrice && localProduct.originalPrice.amount > localProduct.price.amount && (
+        {product.originalPrice && product.originalPrice.amount > product.price.amount && (
           <>
             <span className="text-sm font-semibold text-ink-600/50 line-through">
-              {formatRupiah(localProduct.originalPrice.amount)}
+              <PriceDisplay amount={product.originalPrice.amount} showTooltip={false} />
             </span>
             <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100 uppercase tracking-wider">
-              Hemat {Math.round(((localProduct.originalPrice.amount - localProduct.price.amount) / localProduct.originalPrice.amount) * 100)}%
+              Hemat {Math.round(((product.originalPrice.amount - product.price.amount) / product.originalPrice.amount) * 100)}%
             </span>
           </>
         )}
@@ -130,7 +109,7 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
           Deskripsi Produk
         </h2>
         <p className="text-base leading-relaxed text-ink-800">
-          {localProduct.shortDescription}
+          {product.shortDescription}
         </p>
         <p className="text-sm leading-relaxed text-ink-600">
           Setiap tetes minyak atsiri dan produk turunan nilam kami melalui proses seleksi ketat untuk menjamin keaslian wewangian khas nilam Aceh yang kaya, tahan lama, dan menenangkan. Cocok sebagai bagian dari ritual kebersihan, perawatan diri, maupun sebagai pengharum ruangan.
@@ -144,32 +123,52 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="text-sm font-semibold text-brand-950">Penjual</h3>
-            <p className="mt-1 text-base font-bold text-brand-900">
-              {localSeller.displayName}
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-600">
+            <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
+              <Link
+                href={`/sellers/${seller.slug}`}
+                className="text-base font-bold text-brand-900 hover:text-brand-700 hover:underline transition-colors"
+              >
+                {seller.displayName}
+              </Link>
+              {seller.verificationStatus === "verified" && (
+                <Badge tone="brand" className="text-[10px] py-0 px-1.5 min-h-5 flex items-center font-bold">
+                  Terverifikasi
+                </Badge>
+              )}
+            </div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-600">
               <span className="flex items-center gap-1">
                 <MapPinIcon className="h-3.5 w-3.5 text-brand-700" />
-                {localSeller.location.city}, {localSeller.location.province}
+                {seller.location.city}, {seller.location.province}
               </span>
-              <span className="capitalize">Tipe: {localSeller.type}</span>
+              <span className="capitalize">Tipe: {seller.type}</span>
+            </div>
+            
+            <div className="mt-4">
+              <Link
+                href={`/sellers/${seller.slug}`}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-900 hover:text-white-soft border border-brand-900/30 rounded-xl px-3 py-2 bg-white hover:bg-brand-900 transition-all shadow-sm duration-200"
+              >
+                <Store className="h-3.5 w-3.5" />
+                Kunjungi Toko
+              </Link>
             </div>
           </div>
 
-          <div className="flex flex-col items-end shrink-0">
-            <span className="flex items-center gap-1 text-sm font-bold text-brand-950">
+          <div className="flex flex-col items-end shrink-0 bg-cream-50/50 border border-line/40 rounded-xl p-2.5">
+            <span className="flex items-center gap-1 text-sm font-black text-brand-950">
               <StarIcon className="h-4 w-4 text-gold-500" />
-              {localSeller.ratingAverage.toFixed(1)}
+              {seller.ratingAverage.toFixed(1)}
             </span>
-            <span className="mt-1 text-[11px] text-ink-600">
-              {localSeller.totalReviews} Ulasan
+            <span className="mt-1 text-[10px] font-semibold text-ink-650">
+              {seller.totalReviews} Ulasan
             </span>
           </div>
         </div>
       </div>
 
       {/* Vouchers section */}
-      {localPromos.length > 0 && (
+      {promos.length > 0 && (
         <div className="mt-6 rounded-2xl border border-line bg-cream-50/50 p-4 sm:p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Ticket className="h-4 w-4 text-brand-900" />
@@ -178,7 +177,7 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
             </h3>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {localPromos.map((promo) => (
+            {promos.map((promo) => (
               <div
                 key={promo.id}
                 className="relative flex items-center justify-between bg-white border-2 border-dashed border-emerald-600/20 rounded-2xl p-3.5 shadow-sm hover:border-emerald-600/40 transition-all duration-200"
@@ -195,14 +194,18 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
                     )}
                   </div>
                   <span className="text-xs font-black text-brand-950 block pt-0.5">
-                    {promo.type === "percentage"
-                      ? `Diskon ${promo.value}%`
-                      : promo.type === "fixed-amount"
-                      ? `Potongan Rp ${promo.value.toLocaleString("id-ID")}`
-                      : "Bebas Ongkos Kirim"}
+                    {promo.type === "percentage" ? (
+                      `Diskon ${promo.value}%`
+                    ) : promo.type === "fixed-amount" ? (
+                      <span className="flex items-center gap-0.5">
+                        Potongan <PriceDisplay amount={promo.value} showTooltip={false} className="border-none p-0 font-black inline" />
+                      </span>
+                    ) : (
+                      "Bebas Ongkos Kirim"
+                    )}
                   </span>
                   <span className="text-[9px] text-ink-600 block leading-tight">
-                    Min. Belanja {formatRupiah(promo.minSubtotal.amount)}
+                    Min. Belanja <PriceDisplay amount={promo.minSubtotal.amount} showTooltip={false} />
                   </span>
                 </div>
                 
@@ -233,23 +236,33 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
       {/* Actions */}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row relative">
         <Button
+          className="flex-1"
+          size="md"
+          disabled={isBuyingNow}
+          onClick={handleBuyNow}
+        >
+          <ShoppingCart className="h-4 w-4" />
+          {isBuyingNow ? "Memproses..." : "Beli Sekarang"}
+        </Button>
+        <Button
           className={`flex-1 transition-all duration-300 ${
             isAdded ? "bg-emerald-700 hover:bg-emerald-600" : ""
           }`}
           size="md"
+          variant="secondary"
           onClick={handleAddToCart}
         >
           {isAdded ? (
             <span className="flex items-center justify-center gap-1.5">
               <CheckCircle className="h-4 w-4" />
-              Berhasil Ditambahkan!
+              Ditambahkan!
             </span>
           ) : (
             "Masukkan Keranjang"
           )}
         </Button>
         <Link
-          href={`/chat?sellerId=${localProduct.sellerId}&productId=${localProduct.id}`}
+          href={`/chat?sellerId=${product.sellerId}&productId=${product.id}`}
           className="flex-1"
         >
           <Button variant="secondary" className="w-full" size="md">

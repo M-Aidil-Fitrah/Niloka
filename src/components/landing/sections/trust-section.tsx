@@ -1,8 +1,12 @@
 import { Card } from "@/components/ui/card";
 import { StarIcon } from "@/components/ui/icons";
-import { reviews } from "@/lib/mock-data";
+import type { Review } from "@/lib/contracts";
 
-export function TrustSection() {
+type TrustSectionProps = {
+  reviews: Review[];
+};
+
+export function TrustSection({ reviews }: TrustSectionProps) {
   if (reviews.length === 0) {
     return null;
   }
@@ -17,9 +21,6 @@ export function TrustSection() {
             <span className="font-accent italic text-brand-700"> komunitas</span>.
           </h2>
         </div>
-        <p className="section-copy">
-          Ulasan jujur dari pembeli produk nilam B2C dan B2B ampas nilam yang telah bertransaksi.
-        </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

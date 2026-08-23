@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { AmpasCard } from "./ampas-card";
 import { AmpasFilters } from "./ampas-filters";
 import { Search } from "lucide-react";
@@ -21,30 +21,12 @@ const usageFilters = [
 ];
 
 export function AmpasShell({ listings }: AmpasShellProps) {
-  const [localListings, setLocalListings] = useState<AmpasListing[]>(listings);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("niloka_ampas_listings");
-      setTimeout(() => {
-        if (stored) {
-          setLocalListings(JSON.parse(stored));
-        }
-      }, 0);
-    }
-  }, []);
-
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCondition, setSelectedCondition] = useState<"Semua" | "dry" | "wet">("Semua");
   const [selectedUsage, setSelectedUsage] = useState("Semua");
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
 
-  // Filtering Logic
-  const filteredListings = localListings.filter((l) => {
-    // Only display active listings
-    if (l.status !== "active") {
-      return false;
-    }
+  const filteredListings = useMemo(() => listings.filter((l) => {
     const matchesSearch =
       l.slug.toLowerCase().includes(searchQuery.toLowerCase()) ||
       l.location.city.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -57,7 +39,7 @@ export function AmpasShell({ listings }: AmpasShellProps) {
       selectedUsage === "Semua" || l.usageTags.includes(selectedUsage as AmpasUsageTag);
 
     return matchesSearch && matchesCondition && matchesUsage;
-  });
+  }), [listings, searchQuery, selectedCondition, selectedUsage]);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[260px_1fr] items-start animate-in fade-in duration-500">
@@ -153,4 +135,3 @@ export function AmpasShell({ listings }: AmpasShellProps) {
     </div>
   );
 }
-

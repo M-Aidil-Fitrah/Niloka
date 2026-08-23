@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
+import { showToast } from "@/lib/toast";
 import { ArrowLeft, LogIn, Mail, Lock, ShieldCheck, MapPin } from "lucide-react";
 import nilokaLogo from "@/public/assets/logo/logo.png";
 import gsap from "gsap";
@@ -16,7 +17,6 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Refs for GSAP
@@ -118,7 +118,7 @@ export default function LoginPage() {
 
   const validatePassword = (val: string) => {
     if (!val) return "";
-    return val.length >= 6 ? "" : "Kata sandi minimal 6 karakter";
+    return val.length >= 1 ? "" : "Kata sandi wajib diisi";
   };
 
   // Derive validation errors dynamically
@@ -127,26 +127,26 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
 
     if (emailError || passwordError) {
+      showToast("Periksa kembali format email dan kata sandi.", "warning");
       return;
     }
 
     setIsSubmitting(true);
-    const user = await login(email);
+    const result = await login(email, password);
     setIsSubmitting(false);
 
-    if (user) {
-      if (user.role === "seller") {
+    if (result.ok && result.user) {
+      if (result.user.role === "seller") {
         router.push("/seller");
-      } else if (user.role === "admin") {
+      } else if (result.user.role === "admin") {
         router.push("/admin");
       } else {
         router.push("/");
       }
     } else {
-      setError("Email tidak terdaftar.");
+      showToast(result.error || "Email atau kata sandi salah.", "error");
     }
   };
 
@@ -187,7 +187,7 @@ export default function LoginPage() {
             Minyak Nilam Aceh Terbaik
           </h1>
           <p className="text-xs text-white-soft/75 leading-relaxed font-medium">
-            Masuk untuk mengakses pasar atsiri terkurasi dengan transparansi penelusuran bahan langsung dari penyuling lokal.
+            Masuk untuk mengakses pasar atsiri dengan transparansi penelusuran bahan langsung dari penyuling lokal.
           </p>
         </div>
 
@@ -250,12 +250,6 @@ export default function LoginPage() {
                 Buat Akun Gratis <span className="text-[10px]">↗</span>
               </Link>
             </p>
-
-            {error && (
-              <div className="mb-4 p-3 rounded-xl bg-red-50 text-red-700 text-xs font-bold border border-red-100/80 leading-relaxed form-element-item">
-                {error}
-              </div>
-            )}
 
             <form className="space-y-4" onSubmit={handleLogin}>
               {/* Email Input */}
