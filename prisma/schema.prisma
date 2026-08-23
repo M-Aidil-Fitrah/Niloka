@@ -368,6 +368,23 @@ model Product {
   @@map("products")
 }
 
+model ContentTranslation {
+  id           String   @id @default(cuid())
+  entityType   String   @map("entity_type")
+  entityId     String   @map("entity_id")
+  locale       String
+  sourceHash   String   @map("source_hash")
+  fields       Json
+  providerUsed String?  @map("provider_used")
+  status       String   @default("READY")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@unique([entityType, entityId, locale])
+  @@index([entityType, locale, status])
+  @@map("content_translations")
+}
+
 model ProductImage {
   id        String  @id @default(cuid())
   productId String  @map("product_id")

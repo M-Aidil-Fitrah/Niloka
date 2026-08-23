@@ -1,6 +1,7 @@
 "use client";
 
 import type { Promo, PromoType, PromoStatus, Product } from "@/lib/contracts";
+import { useLocale } from "@/context/locale-context";
 
 type PromoDrawerProps = {
   isOpen: boolean;
@@ -23,6 +24,8 @@ export function PromoDrawer({
   onGenerateCode,
   promos,
 }: PromoDrawerProps) {
+  const { t } = useLocale();
+
   if (!isOpen || !activePromo) return null;
 
   return (
@@ -39,15 +42,15 @@ export function PromoDrawer({
         <div className="p-6 border-b border-line flex justify-between items-center bg-cream-50/50">
           <div>
             <h4 className="font-extrabold text-brand-950 text-base">
-              {promos.some((p) => p.id === activePromo.id) ? "Edit Parameter Voucher" : "Buat Voucher Baru"}
+              {promos.some((p) => p.id === activePromo.id) ? t("sellerPanel.editPromoParams") : t("sellerPanel.createNewPromo")}
             </h4>
-            <p className="text-xs text-ink-600 mt-0.5 font-semibold">Atur skema diskon, kupon kode, serta batas penggunaan</p>
+            <p className="text-xs text-ink-600 mt-0.5 font-semibold">{t("sellerPanel.promoDrawerHint")}</p>
           </div>
           <button
             onClick={onClose}
             className="text-xs font-bold text-ink-600 hover:text-brand-950 bg-cream-100 border border-line px-3 py-1.5 rounded-lg cursor-pointer"
           >
-            Batal
+            {t("common.cancel")}
           </button>
         </div>
 
@@ -56,47 +59,47 @@ export function PromoDrawer({
           {/* Type and Name */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-ink-700">Jenis Promosi</label>
+              <label className="text-xs font-bold text-ink-700">{t("sellerPanel.promotionType")}</label>
               <select
                 className="w-full text-xs font-bold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
                 value={activePromo.type || "percentage"}
                 onChange={(e) => setActivePromo({ ...activePromo, type: e.target.value as PromoType })}
               >
-                <option value="percentage">Persentase Diskon (%)</option>
-                <option value="fixed-amount">Potongan Tetap Rupiah (Rp)</option>
-                <option value="free-shipping">Subsidi Gratis Ongkir</option>
+                <option value="percentage">{t("sellerPanel.percentageDiscount")}</option>
+                <option value="fixed-amount">{t("sellerPanel.fixedDiscount")}</option>
+                <option value="free-shipping">{t("sellerPanel.freeShippingSubsidy")}</option>
               </select>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-ink-700">Nama Promosi</label>
+              <label className="text-xs font-bold text-ink-700">{t("sellerPanel.promotionName")}</label>
               <input
                 type="text"
                 className="w-full text-xs font-semibold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
                 value={activePromo.title || ""}
                 onChange={(e) => setActivePromo({ ...activePromo, title: e.target.value })}
-                placeholder="Contoh: Diskon Harbolnas 10%"
+                placeholder={t("sellerPanel.promoNamePlaceholder")}
               />
             </div>
           </div>
 
           {/* Coupon code with random generator */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-ink-700 block">Kode Kupon Unik</label>
+            <label className="text-xs font-bold text-ink-700 block">{t("sellerPanel.uniqueCouponCode")}</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 className="flex-1 text-xs font-mono font-bold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950 uppercase"
                 value={activePromo.code || ""}
                 onChange={(e) => setActivePromo({ ...activePromo, code: e.target.value })}
-                placeholder="Contoh: MERDEKANILAM"
+                placeholder={t("sellerPanel.couponCodePlaceholder")}
               />
               <button
                 type="button"
                 onClick={onGenerateCode}
                 className="bg-cream-100 hover:bg-cream-250 border border-line text-brand-950 font-bold text-xs rounded-xl px-4 cursor-pointer transition-all"
               >
-                Acak Kode
+                {t("sellerPanel.randomizeCode")}
               </button>
             </div>
           </div>
@@ -105,7 +108,7 @@ export function PromoDrawer({
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-ink-700">
-                {activePromo.type === "percentage" ? "Nilai Persen (%)" : "Jumlah Potongan (Rp)"}
+                {activePromo.type === "percentage" ? t("sellerPanel.percentValue") : t("sellerPanel.discountAmount")}
               </label>
               <input
                 type="number"
@@ -118,7 +121,7 @@ export function PromoDrawer({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-ink-700">Min. Belanja (Rp)</label>
+              <label className="text-xs font-bold text-ink-700">{t("sellerPanel.minimumSpend")}</label>
               <input
                 type="number"
                 className="w-full text-xs font-semibold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
@@ -132,7 +135,7 @@ export function PromoDrawer({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-ink-700">Limit Pakai (Kali)</label>
+              <label className="text-xs font-bold text-ink-700">{t("sellerPanel.usageLimit")}</label>
               <input
                 type="number"
                 className="w-full text-xs font-semibold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
@@ -146,7 +149,7 @@ export function PromoDrawer({
           {/* Masa Berlaku Voucher */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-ink-700">Tanggal Mulai Berlaku</label>
+              <label className="text-xs font-bold text-ink-700">{t("sellerPanel.validFrom")}</label>
               <input
                 type="datetime-local"
                 className="w-full text-xs font-semibold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
@@ -156,7 +159,7 @@ export function PromoDrawer({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-ink-700">Tanggal Kedaluwarsa</label>
+              <label className="text-xs font-bold text-ink-700">{t("sellerPanel.expiresAt")}</label>
               <input
                 type="datetime-local"
                 className="w-full text-xs font-semibold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
@@ -168,7 +171,7 @@ export function PromoDrawer({
 
           {/* Target Cakupan Produk */}
           <div className="space-y-3">
-            <label className="text-xs font-bold text-ink-700 block">Cakupan Voucher</label>
+            <label className="text-xs font-bold text-ink-700 block">{t("sellerPanel.voucherScope")}</label>
             <select
               className="w-full text-xs font-bold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
               value={activePromo.productIds && activePromo.productIds.length > 0 ? "specific" : "all"}
@@ -180,13 +183,13 @@ export function PromoDrawer({
                 }
               }}
             >
-              <option value="all">Semua Produk (Seluruh Toko)</option>
-              <option value="specific">Hanya Produk Tertentu</option>
+              <option value="all">{t("sellerPanel.allProductsStore")}</option>
+              <option value="specific">{t("sellerPanel.specificProducts")}</option>
             </select>
 
             {activePromo.productIds && activePromo.productIds.length > 0 && (
               <div className="border border-line rounded-xl p-3 bg-cream-50/20 max-h-40 overflow-y-auto space-y-2">
-                <span className="text-[10px] font-extrabold text-ink-600 block uppercase">Pilih Produk Yang Memenuhi Syarat:</span>
+                <span className="text-[10px] font-extrabold text-ink-600 block uppercase">{t("sellerPanel.chooseEligibleProducts")}</span>
                 {products.map((prod) => {
                   const isSelected = activePromo.productIds?.includes(prod.id);
                   return (
@@ -220,7 +223,7 @@ export function PromoDrawer({
 
           {/* Status Selector */}
           <div className="space-y-4">
-            <label className="text-xs font-bold text-ink-750 block border-b border-line/30 pb-1 uppercase tracking-wider">Status Voucher</label>
+            <label className="text-xs font-bold text-ink-750 block border-b border-line/30 pb-1 uppercase tracking-wider">{t("sellerPanel.voucherStatus")}</label>
             <div className="grid gap-3 sm:grid-cols-2">
               {["active", "scheduled", "disabled"].map((st) => (
                 <label
@@ -239,7 +242,7 @@ export function PromoDrawer({
                     onChange={() => setActivePromo({ ...activePromo, status: st as PromoStatus })}
                     className="accent-brand-900"
                   />
-                  <span className="capitalize">{st === "active" ? "Aktif" : st === "scheduled" ? "Terjadwal" : "Dinonaktifkan"}</span>
+                  <span className="capitalize">{st === "active" ? t("common.active") : st === "scheduled" ? t("sellerPanel.scheduled") : t("sellerPanel.disabled")}</span>
                 </label>
               ))}
             </div>
@@ -252,13 +255,13 @@ export function PromoDrawer({
             onClick={onClose}
             className="py-2.5 px-6 border border-line text-ink-700 font-bold rounded-xl text-xs hover:bg-cream-100 transition-colors cursor-pointer"
           >
-            Batal
+            {t("common.cancel")}
           </button>
           <button
             onClick={onSave}
             className="py-2.5 px-6 bg-brand-900 hover:bg-brand-850 text-white-soft font-bold rounded-xl text-xs shadow-sm transition-colors cursor-pointer"
           >
-            Simpan Perubahan
+            {t("common.saveChanges")}
           </button>
         </div>
       </div>

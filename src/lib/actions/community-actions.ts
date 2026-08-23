@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { CommunityCategory, Prisma } from "@/generated/prisma/client";
 import { storeImageAsWebp } from "@/lib/uploads/image-upload";
+import { translateCommunityText } from "@/lib/translation/content-translations";
 
 const postSchema = z.object({
   title: z.string().trim().max(100, "Judul maksimal 100 karakter.").optional(),
@@ -238,5 +239,38 @@ export async function deletePostAction(
   } catch (error) {
     console.error("Error in deletePostAction:", error);
     return { ok: false, message: "Gagal menghapus postingan." };
+  }
+}
+
+const translateCommunitySchema = z.object({
+  entityType: z.enum(["post", "comment"]),
+  entityId: z.string().min(1),
+  sourceText: z.string().trim().min(2).max(5000),
+});
+
+export async function translateCommunityContentAction(
+  input: unknown,
+): Promise<{ ok: true; translatedText: string; cached: boolean } | { ok: false; message: string }> {
+  const validated = translateCommunitySchema.safeParse(input);
+  if (!validated.success) {
+    return {
+      ok: false,
+      message: "Konten tidak valid untuk diterjemahkan.",
+    };
+  }
+
+  try {
+    const result = await translateCommunityText(validated.data);
+    return {
+      ok: true,
+      translatedText: result.translatedText,
+      cached: result.cached,
+    };
+  } catch (error) {
+    console.error("Error in translateCommunityContentAction:", error);
+    return {
+      ok: false,
+      message: "Gagal menerjemahkan konten saat ini.",
+    };
   }
 }

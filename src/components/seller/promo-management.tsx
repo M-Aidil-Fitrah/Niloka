@@ -7,6 +7,7 @@ import { showToast } from "@/lib/toast";
 import { PromoTable } from "./promo/promo-table";
 import { PromoDrawer } from "./promo/promo-drawer";
 import { useAuth } from "@/context/auth-context";
+import { useLocale } from "@/context/locale-context";
 import { savePromoAction, deletePromoAction } from "@/lib/actions/promo-actions";
 
 type PromoManagementProps = {
@@ -20,6 +21,7 @@ export function PromoManagement({ promos: initialPromos, products = [] }: PromoM
   const [activePromo, setActivePromo] = useState<Partial<Promo> | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const { user } = useAuth();
+  const { t } = useLocale();
 
   const currentSellerId = user?.sellerId ?? "";
 
@@ -44,7 +46,7 @@ export function PromoManagement({ promos: initialPromos, products = [] }: PromoM
 
   const handleOpenAdd = () => {
     if (!currentSellerId) {
-      showToast("Akun ini belum terhubung ke profil seller.", "error");
+      showToast(t("sellerPanel.sellerProfileMissing"), "error");
       return;
     }
 
@@ -85,13 +87,13 @@ export function PromoManagement({ promos: initialPromos, products = [] }: PromoM
         if (currentPage > newTotalPages && newTotalPages > 0) {
           setCurrentPage(newTotalPages);
         }
-        showToast("Voucher promo berhasil dinonaktifkan.", "success");
+        showToast(t("sellerPanel.promoDeleted"), "success");
       } else {
         showToast(res.message, "error");
       }
     }).catch((err) => {
       console.error(err);
-      showToast("Gagal menghapus promo.", "error");
+      showToast(t("sellerPanel.promoDeleteFailed"), "error");
     });
   };
 
@@ -106,7 +108,7 @@ export function PromoManagement({ promos: initialPromos, products = [] }: PromoM
 
   const handleSave = () => {
     if (!activePromo?.title || !activePromo?.code || !activePromo?.value) {
-      showToast("Judul promo, kode kupon, dan nilai potongan wajib diisi.", "warning");
+      showToast(t("sellerPanel.promoRequired"), "warning");
       return;
     }
 
@@ -135,13 +137,13 @@ export function PromoManagement({ promos: initialPromos, products = [] }: PromoM
         }
         setIsEditing(false);
         setActivePromo(null);
-        showToast("Voucher promo berhasil disimpan!", "success");
+        showToast(t("sellerPanel.promoSaved"), "success");
       } else {
         showToast(res.message, "error");
       }
     }).catch((err) => {
       console.error(err);
-      showToast("Gagal menyimpan voucher promo.", "error");
+      showToast(t("sellerPanel.promoSaveFailed"), "error");
     });
   };
 
@@ -150,15 +152,15 @@ export function PromoManagement({ promos: initialPromos, products = [] }: PromoM
       {/* 1. Header Toolbar */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-line/45 pb-6">
         <div>
-          <h3 className="text-base font-extrabold text-brand-950">Voucher & Promosi</h3>
-          <p className="text-xs text-ink-600 mt-1 font-semibold">Kelola diskon belanja, kupon promo toko, dan subsidi gratis ongkir</p>
+          <h3 className="text-base font-extrabold text-brand-950">{t("sellerPanel.promoTitle")}</h3>
+          <p className="text-xs text-ink-600 mt-1 font-semibold">{t("sellerPanel.promoDescription")}</p>
         </div>
         <button
           onClick={handleOpenAdd}
           className="bg-brand-900 hover:bg-brand-850 text-white-soft font-bold text-xs rounded-xl px-5 py-2.5 flex items-center gap-2 shadow-sm transition-all shrink-0 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
-          Buat Voucher Promo
+          {t("sellerPanel.createPromo")}
         </button>
       </div>
 

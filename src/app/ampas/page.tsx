@@ -3,6 +3,8 @@ import nextDynamic from "next/dynamic";
 import { getActiveAmpasListingsDto } from "@/lib/dal/marketplace";
 import { SectionShell } from "@/components/ui/section-shell";
 import { AmpasSkeleton } from "@/components/ui/skeletons";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/dictionaries";
 
 export const dynamic = "force-dynamic";
 
@@ -15,18 +17,23 @@ const AmpasShell = nextDynamic(
   }
 );
 
-export const metadata: Metadata = {
-  title: "B2B Ampas Nilam - NILOKA",
-  description: "Marketplace B2B ampas penyulingan minyak nilam Aceh. Temukan biomasa kering atau kompos basah berkualitas sisa penyulingan untuk kebutuhan industri, briket, dan kompos.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+
+  return {
+    title: translate(locale, "publicPages.ampasMetadataTitle"),
+    description: translate(locale, "publicPages.ampasMetadataDescription"),
+  };
+}
 
 export default async function AmpasPage() {
+  const locale = await getRequestLocale();
   const listings = await getActiveAmpasListingsDto();
 
   return (
     <SectionShell
-      eyebrow="Ekonomi Sirkular"
-      title="Bursa Ampas Nilam"
+      eyebrow={translate(locale, "publicPages.circularEconomy")}
+      title={translate(locale, "publicPages.ampasTitle")}
     >
       <div className="mt-8">
         <AmpasShell listings={listings} />
@@ -34,4 +41,3 @@ export default async function AmpasPage() {
     </SectionShell>
   );
 }
-

@@ -1,5 +1,6 @@
 import React from "react";
 import { Building2 } from "lucide-react";
+import { useLocale } from "@/context/locale-context";
 
 interface StepBusinessInfoProps {
   shopName: string;
@@ -34,17 +35,18 @@ export function StepBusinessInfo({
   setDetailAddress,
   errors
 }: StepBusinessInfoProps) {
+  const { t } = useLocale();
   return (
     <div className="space-y-4 animate-fade-in">
       <div>
-        <h3 className="text-lg font-extrabold text-brand-950 font-accent">Profil Bisnis</h3>
-        <p className="text-xs text-ink-600 font-semibold">Tentukan identitas toko minyak atsiri Anda.</p>
+        <h3 className="text-lg font-extrabold text-brand-950 font-accent">{t("applySeller.businessProfileTitle")}</h3>
+        <p className="text-xs text-ink-600 font-semibold">{t("applySeller.businessProfileBody")}</p>
       </div>
 
       {/* Nama Toko */}
       <div>
         <label htmlFor="shopName" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-          Nama Toko / Usaha
+          {t("applySeller.shopName")}
         </label>
         <div className="relative rounded-full shadow-sm">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -70,7 +72,7 @@ export function StepBusinessInfo({
       {/* Tipe Usaha */}
       <div>
         <label htmlFor="businessType" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-          Tipe Badan Usaha
+          {t("applySeller.businessEntityType")}
         </label>
         <select
           id="businessType"
@@ -78,16 +80,16 @@ export function StepBusinessInfo({
           onChange={(e) => setBusinessType(e.target.value)}
           className="block w-full px-4 py-2.5 bg-white border border-line/45 rounded-full focus:outline-none focus:ring-2 focus:ring-brand-900/10 focus:border-brand-900 text-xs text-brand-950 font-semibold transition-all"
         >
-          <option value="umkm">UMKM Mandiri</option>
-          <option value="distiller">Penyuling Minyak Atsiri</option>
-          <option value="cooperative">Koperasi Petani Nilam</option>
+          <option value="umkm">{t("applySeller.umkm")}</option>
+          <option value="distiller">{t("applySeller.distiller")}</option>
+          <option value="cooperative">{t("applySeller.cooperative")}</option>
         </select>
       </div>
 
       {/* Deskripsi Toko */}
       <div>
         <label htmlFor="description" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-          Deskripsi Singkat Usaha
+          {t("applySeller.businessDescription")}
         </label>
         <textarea
           id="description"
@@ -98,7 +100,7 @@ export function StepBusinessInfo({
           className={`block w-full px-4 py-2.5 bg-white border rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-900/10 focus:border-brand-900 text-xs placeholder:text-ink-600/35 text-brand-950 font-semibold transition-all ${
             errors.description ? "border-red-500" : "border-line/45"
           }`}
-          placeholder="Tuliskan komitmen penyulingan minyak atsiri Anda..."
+          placeholder={t("applySeller.businessDescriptionPlaceholder")}
         />
         {errors.description && (
           <p className="text-[10px] text-red-600 font-bold mt-1.5 pl-3.5">{errors.description}</p>
@@ -109,7 +111,7 @@ export function StepBusinessInfo({
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="province" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-            Provinsi
+            {t("applySeller.province")}
           </label>
           <input
             id="province"
@@ -121,7 +123,7 @@ export function StepBusinessInfo({
         </div>
         <div>
           <label htmlFor="city" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-            Kota / Kabupaten
+            {t("applySeller.city")}
           </label>
           <input
             id="city"
@@ -140,7 +142,7 @@ export function StepBusinessInfo({
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2">
           <label htmlFor="district" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-            Kecamatan
+            {t("applySeller.district")}
           </label>
           <input
             id="district"
@@ -159,7 +161,7 @@ export function StepBusinessInfo({
       {/* Alamat Detil */}
       <div>
         <label htmlFor="detailAddress" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-          Alamat Lengkap Toko / Penyulingan
+          {t("applySeller.fullStoreAddress")}
         </label>
         <input
           id="detailAddress"

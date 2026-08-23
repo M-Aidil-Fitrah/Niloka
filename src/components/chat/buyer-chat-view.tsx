@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Send, CheckCircle, MapPin, ArrowLeft, ShoppingBag, Sparkles, Trash2, MessageSquare } from "lucide-react";
 import { formatRupiah } from "@/lib/formatters";
 import { ChatThread } from "@/lib/services/chat-service";
+import { useLocale } from "@/context/locale-context";
 
 export interface BuyerChatViewProps {
   displayedThreads: ChatThread[];
@@ -34,6 +35,7 @@ export function BuyerChatView({
   showMobileChat,
   setShowMobileChat,
 }: BuyerChatViewProps) {
+  const { t, dateLocale } = useLocale();
   // Determine back link target based on product context inside the thread
   const contextMessage = activeThread?.messages.find(
     (m) => m.sender === "system-product-ref" && m.productContext
@@ -46,8 +48,8 @@ export function BuyerChatView({
     : "/products";
 
   const backLabel = contextMessage?.productContext
-    ? `Kembali ke Detail ${contextMessage.productContext.name}`
-    : "Kembali ke Katalog";
+    ? `${t("chat.backToProductDetail")} ${contextMessage.productContext.name}`
+    : t("chat.backToCatalog");
 
   return (
     <div className="max-w-7xl mx-auto px-4 lg:px-8 space-y-4">
@@ -75,7 +77,7 @@ export function BuyerChatView({
             <div className="flex items-center gap-2">
               <MessageSquare className="h-5 w-5 text-brand-900" />
               <h2 className="text-base font-extrabold text-brand-950">
-                Pesan Saya
+                {t("chat.myMessages")}
               </h2>
             </div>
             <span className="text-[10px] font-bold text-brand-900 bg-brand-50 border border-brand-100 px-2.5 py-0.5 rounded-full">
@@ -83,14 +85,14 @@ export function BuyerChatView({
                 displayedThreads.filter((t) => t.unread || t.unreadCount > 0)
                   .length
               }{" "}
-              Unread
+              {t("chat.unread")}
             </span>
           </div>
 
           {/* Search / Filter placeholder */}
           <div className="p-3 border-b border-line bg-white-soft/40">
             <p className="text-[10px] font-bold text-ink-500 uppercase tracking-wider pl-2">
-              Daftar Toko
+              {t("chat.storeList")}
             </p>
           </div>
 
@@ -98,14 +100,14 @@ export function BuyerChatView({
           <div className="flex-1 overflow-y-auto divide-y divide-line/45">
             {displayedThreads.length === 0 ? (
               <div className="p-8 text-center text-ink-600 text-xs font-semibold">
-                Belum ada percakapan.
+                {t("chat.noConversations")}
               </div>
             ) : (
               displayedThreads.map((thread) => {
                 const isActive = thread.id === activeThreadId;
                 const formattedTime = new Date(
                   thread.updatedAt,
-                ).toLocaleTimeString("id-ID", {
+                ).toLocaleTimeString(dateLocale, {
                   hour: "2-digit",
                   minute: "2-digit",
                 });
@@ -160,7 +162,7 @@ export function BuyerChatView({
                             : "text-ink-650 font-medium"
                         }`}
                       >
-                        {thread.lastMessage || "Belum ada pesan"}
+                        {thread.lastMessage || t("chat.noMessages")}
                       </p>
                     </div>
 
@@ -172,7 +174,7 @@ export function BuyerChatView({
                       <button
                         onClick={(e) => handleDeleteThread(thread.id, e)}
                         className="p-1 text-ink-600 hover:text-red-650 hover:bg-red-50 rounded transition-colors mt-2"
-                        aria-label="Hapus percakapan"
+                        aria-label={t("chat.deleteConversation")}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -201,7 +203,7 @@ export function BuyerChatView({
                       setActiveThreadId(null);
                     }}
                     className="p-2 hover:bg-cream-100 rounded-lg text-brand-950 shrink-0 cursor-pointer mr-1"
-                    aria-label="Kembali ke inbox"
+                    aria-label={t("chat.backToInbox")}
                   >
                     <ArrowLeft className="h-4.5 w-4.5" />
                   </button>
@@ -218,7 +220,7 @@ export function BuyerChatView({
                     </h3>
                     <span className="text-[9px] font-extrabold uppercase bg-emerald-50 text-emerald-800 border border-emerald-250 px-1.5 py-0.5 rounded flex items-center gap-0.5 shrink-0">
                       <CheckCircle className="h-3 w-3 text-emerald-600" />
-                      Verified Seller
+                      {t("chat.verifiedSeller")}
                     </span>
                   </div>
                   <span className="text-[10px] font-semibold text-ink-600 flex items-center gap-0.5 mt-0.5">
@@ -232,7 +234,7 @@ export function BuyerChatView({
               <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-cream-50/10 max-h-[460px] min-h-[380px]">
                 {activeThread.messages.length === 0 ? (
                   <div className="text-center py-20 text-ink-600 text-xs font-semibold">
-                    Mulai percakapan dengan mengirimkan pesan di bawah ini.
+                    {t("chat.startConversationHint")}
                   </div>
                 ) : (
                   activeThread.messages.map((message) => {
@@ -253,7 +255,7 @@ export function BuyerChatView({
                         >
                           <div className="flex items-center gap-1.5 font-extrabold text-gold-800 text-[10px] uppercase tracking-wider">
                             <ShoppingBag className="h-4 w-4 text-gold-700" />
-                            <span>Konteks Produk Referensi</span>
+                            <span>{t("chat.productReference")}</span>
                           </div>
 
                           <div className="flex gap-3 items-center bg-white-soft p-2.5 rounded-xl border border-line/45">
@@ -283,12 +285,12 @@ export function BuyerChatView({
                           <div className="flex justify-between items-center text-[10.5px] pt-1">
                             <span className="font-bold text-ink-500 uppercase tracking-widest text-[8px]">
                               {ctx.kind === "product"
-                                ? "Produk Atsiri B2C"
-                                : "Ampas Residu B2B"}
+                                ? t("chat.productB2c")
+                                : t("chat.wasteB2b")}
                             </span>
                             <Link href={detailHref}>
                               <span className="font-bold text-brand-950 hover:text-brand-900 border-b border-brand-950 flex items-center gap-0.5 cursor-pointer">
-                                Lihat Halaman Detail &rarr;
+                                {t("chat.viewDetailPage")} &rarr;
                               </span>
                             </Link>
                           </div>
@@ -298,7 +300,7 @@ export function BuyerChatView({
 
                     const formattedMsgTime = new Date(
                       message.timestamp,
-                    ).toLocaleTimeString("id-ID", {
+                    ).toLocaleTimeString(dateLocale, {
                       hour: "2-digit",
                       minute: "2-digit",
                     });
@@ -338,7 +340,7 @@ export function BuyerChatView({
                   type="text"
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
-                  placeholder="Tulis pesan ke penjual..."
+                  placeholder={t("chat.buyerPlaceholder")}
                   className="flex-1 h-10 rounded-xl border border-line bg-cream-50 px-4 text-xs font-semibold text-brand-950 focus:border-brand-700 outline-none placeholder:text-ink-600/70"
                 />
                 <button
@@ -349,7 +351,7 @@ export function BuyerChatView({
                       ? "bg-brand-950 hover:bg-brand-900 text-white-soft cursor-pointer shadow-sm"
                       : "bg-ink-600/10 text-ink-600/40 cursor-not-allowed"
                   }`}
-                  aria-label="Kirim pesan"
+                  aria-label={t("chat.sendMessage")}
                 >
                   <Send className="h-4.5 w-4.5" />
                 </button>
@@ -361,9 +363,9 @@ export function BuyerChatView({
                 <Sparkles className="h-6 w-6" />
               </div>
               <div>
-                <p className="font-bold text-brand-950">Mulai Hubungi Penjual</p>
+                <p className="font-bold text-brand-950">{t("chat.startContactSeller")}</p>
                 <p className="text-xs max-w-xs mt-1 text-ink-600">
-                  Pilih salah satu percakapan toko dari daftar di sebelah kiri untuk melihat pesan atau mengirim pesan baru.
+                  {t("chat.selectStoreConversation")}
                 </p>
               </div>
             </div>

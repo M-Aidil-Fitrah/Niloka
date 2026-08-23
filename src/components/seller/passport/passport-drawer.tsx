@@ -2,6 +2,7 @@
 
 import { ShieldAlert, CheckCircle2 } from "lucide-react";
 import type { NilamPassport, Product, ProductFunction } from "@/lib/contracts";
+import { useLocale } from "@/context/locale-context";
 
 type PassportDrawerProps = {
   isOpen: boolean;
@@ -28,10 +29,12 @@ export function PassportDrawer({
   aromaOptions,
   functionOptions,
 }: PassportDrawerProps) {
+  const { t } = useLocale();
+
   if (!isOpen || !activePassport) return null;
 
   const getProductName = (productId: string) => {
-    return products.find((p) => p.id === productId)?.name || "Produk Nilam Premium";
+    return products.find((p) => p.id === productId)?.name || t("sellerPanel.defaultProductName");
   };
 
   return (
@@ -48,17 +51,17 @@ export function PassportDrawer({
         <div className="p-6 border-b border-line flex justify-between items-center bg-cream-50/50">
           <div>
             <h4 className="font-extrabold text-brand-950 text-base">
-              Rantai Transparansi (Nilam Passport)
+              {t("sellerPanel.transparencyChain")}
             </h4>
             <p className="text-xs text-ink-600 mt-0.5 font-semibold">
-              Lengkapi deklarasi kejujuran untuk produk: <strong className="text-brand-950 font-bold">{getProductName(activePassport.productId)}</strong>
+              {t("sellerPanel.transparencyDeclaration")} <strong className="text-brand-950 font-bold">{getProductName(activePassport.productId)}</strong>
             </p>
           </div>
           <button
             onClick={onClose}
             className="text-xs font-bold text-ink-600 hover:text-brand-950 bg-cream-100 border border-line px-3 py-1.5 rounded-lg cursor-pointer"
           >
-            Batal
+            {t("common.cancel")}
           </button>
         </div>
 
@@ -66,19 +69,19 @@ export function PassportDrawer({
         <div className="p-6 flex-1 space-y-6">
           {/* Origin */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-ink-700">Asal Panen / Distrik Penyulingan</label>
+            <label className="text-xs font-bold text-ink-700">{t("sellerPanel.harvestDistrict")}</label>
             <input
               type="text"
               className="w-full text-xs font-semibold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
               value={activePassport.origin}
               onChange={(e) => setActivePassport({ ...activePassport, origin: e.target.value })}
-              placeholder="Contoh: Desa Lhong, Kabupaten Aceh Besar"
+              placeholder={t("sellerPanel.harvestDistrictPlaceholder")}
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-ink-700">Nomor Batch / Kode Panen</label>
+              <label className="text-[11px] font-bold text-ink-700">{t("sellerPanel.batchCode")}</label>
               <input
                 type="text"
                 className="w-full text-xs font-semibold border border-line rounded-xl px-3.5 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
@@ -89,18 +92,18 @@ export function PassportDrawer({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-ink-700">Kelompok Tani / Mitra</label>
+              <label className="text-[11px] font-bold text-ink-700">{t("sellerPanel.farmerPartner")}</label>
               <input
                 type="text"
                 className="w-full text-xs font-semibold border border-line rounded-xl px-3.5 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
                 value={activePassport.farmerGroup || ""}
                 onChange={(e) => setActivePassport({ ...activePassport, farmerGroup: e.target.value })}
-                placeholder="Kelompok Tani..."
+                placeholder={t("sellerPanel.farmerPlaceholder")}
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-ink-700">GPS Lahan (Koordinat)</label>
+              <label className="text-[11px] font-bold text-ink-700">{t("sellerPanel.gpsCoordinates")}</label>
               <input
                 type="text"
                 className="w-full text-xs font-semibold border border-line rounded-xl px-3.5 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
@@ -113,7 +116,7 @@ export function PassportDrawer({
 
           {/* Aroma Selector */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-ink-700 block">Karakter Aroma Utama</label>
+            <label className="text-xs font-bold text-ink-700 block">{t("sellerPanel.mainAromaCharacter")}</label>
             <div className="flex flex-wrap gap-2">
               {aromaOptions.map((aroma) => {
                 const isSelected = activePassport.aromaProfile?.includes(aroma);
@@ -137,7 +140,7 @@ export function PassportDrawer({
 
           {/* Function Selector */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-ink-700 block">Fungsi Terkait</label>
+            <label className="text-xs font-bold text-ink-700 block">{t("sellerPanel.relatedFunctions")}</label>
             <div className="grid gap-2 sm:grid-cols-2">
               {functionOptions.map((opt) => {
                 const isSelected = activePassport.functions?.includes(opt.value);
@@ -162,13 +165,13 @@ export function PassportDrawer({
 
           {/* Usage Instruction */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-ink-700">Cara Penggunaan Aman</label>
+            <label className="text-xs font-bold text-ink-700">{t("sellerPanel.safeUsage")}</label>
             <textarea
               rows={3}
               className="w-full text-xs font-medium border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950 leading-relaxed text-ink-900"
               value={activePassport.usage}
               onChange={(e) => setActivePassport({ ...activePassport, usage: e.target.value })}
-              placeholder="Instruksi takaran penggunaan atau saran pengenceran..."
+              placeholder={t("sellerPanel.safeUsagePlaceholder")}
             />
           </div>
 
@@ -176,14 +179,14 @@ export function PassportDrawer({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-ink-750 flex items-center gap-1">
               <ShieldAlert className="h-4 w-4 text-red-600 shrink-0" />
-              Catatan Keamanan & Kontraindikasi
+              {t("sellerPanel.safetyContraindications")}
             </label>
             <textarea
               rows={3}
               className="w-full text-xs font-medium border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950 leading-relaxed text-ink-900"
               value={activePassport.safetyNotes}
               onChange={(e) => setActivePassport({ ...activePassport, safetyNotes: e.target.value })}
-              placeholder="Informasi kerentanan alergi kulit, saran tidak ditelan, atau anak-anak..."
+              placeholder={t("sellerPanel.safetyPlaceholder")}
             />
           </div>
         </div>
@@ -194,13 +197,13 @@ export function PassportDrawer({
             onClick={onClose}
             className="py-2.5 px-6 border border-line text-ink-700 font-bold rounded-xl text-xs hover:bg-cream-100 transition-colors cursor-pointer"
           >
-            Batal
+            {t("common.cancel")}
           </button>
           <button
             onClick={onSave}
             className="py-2.5 px-6 bg-brand-900 hover:bg-brand-850 text-white-soft font-bold rounded-xl text-xs shadow-sm transition-colors cursor-pointer"
           >
-            Simpan & Ajukan Review
+            {t("sellerPanel.saveAndSubmitReview")}
           </button>
         </div>
       </div>

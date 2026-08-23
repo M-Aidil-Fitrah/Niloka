@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { WifiOff } from "lucide-react";
+import { useLocale } from "@/context/locale-context";
 
 const PROBE_TIMEOUT_MS = 3_000;
 const RECHECK_INTERVAL_MS = 15_000;
@@ -31,6 +32,7 @@ async function canReachServer(): Promise<boolean> {
  */
 export function OfflineBanner() {
   const [isOffline, setIsOffline] = useState(false);
+  const { t } = useLocale();
 
   useEffect(() => {
     let cancelled = false;
@@ -80,7 +82,7 @@ export function OfflineBanner() {
     >
       <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
       <span>
-        Tidak ada koneksi internet. Beberapa fitur tidak tersedia saat offline.
+        {t("global.offline")}
       </span>
     </div>
   );

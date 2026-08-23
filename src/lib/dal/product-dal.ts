@@ -3,6 +3,9 @@ import "server-only";
 import type { Product } from "@/lib/contracts";
 import { Prisma, ProductStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import type { Locale } from "@/lib/i18n/config";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { applyProductTranslations } from "@/lib/translation/content-translations";
 import {
   fromPrismaProductForm,
   fromPrismaProductFunction,
@@ -75,6 +78,7 @@ export async function getPublishedProductsDto(params?: {
   searchQuery?: string;
   limit?: number;
   sellerId?: string;
+  locale?: Locale;
 }): Promise<Product[]> {
   const where: Prisma.ProductWhereInput = {
     status: ProductStatus.PUBLISHED,
@@ -118,16 +122,18 @@ export async function getPublishedProductsDto(params?: {
     take: params?.limit ?? 120,
   });
 
-  return rows.map((row) => {
+  const products = rows.map((row) => {
     const product = mapProduct(row);
     return {
       ...product,
       passportId: row.passport?.id ?? "",
     };
   });
+
+  return applyProductTranslations(products, params?.locale ?? await getRequestLocale());
 }
 
-export async function getFeaturedProductsDto(limit: number): Promise<Product[]> {
+export async function getFeaturedProductsDto(limit: number, locale?: Locale): Promise<Product[]> {
   const rows = await prisma.product.findMany({
     where: {
       status: ProductStatus.PUBLISHED,
@@ -156,17 +162,20 @@ export async function getFeaturedProductsDto(limit: number): Promise<Product[]> 
     take: limit,
   });
 
-  return rows.map((row) => {
+  const products = rows.map((row) => {
     const product = mapProduct(row);
     return {
       ...product,
       passportId: row.passport?.id ?? "",
     };
   });
+
+  return applyProductTranslations(products, locale ?? await getRequestLocale());
 }
 
 export async function getProductBySlugDto(
   slug: string,
+  options?: { locale?: Locale },
 ): Promise<Product | null> {
   const row = await prisma.product.findFirst({
     where: {
@@ -199,8 +208,10 @@ export async function getProductBySlugDto(
 
   const product = mapProduct(row);
 
-  return {
+  const localized = await applyProductTranslations([{
     ...product,
     passportId: row.passport?.id ?? "",
-  };
+  }], options?.locale ?? await getRequestLocale());
+
+  return localized[0] ?? null;
 }

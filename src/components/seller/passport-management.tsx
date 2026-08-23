@@ -7,6 +7,7 @@ import { showToast } from "@/lib/toast";
 import { PassportTable } from "./passport/passport-table";
 import { PassportDrawer } from "./passport/passport-drawer";
 import { useAuth } from "@/context/auth-context";
+import { useLocale } from "@/context/locale-context";
 import { savePassportAction, getSellerPassportsAction } from "@/lib/actions/passport-actions";
 
 type PassportManagementProps = {
@@ -18,6 +19,7 @@ export function PassportManagement({ products }: PassportManagementProps) {
   const [activePassport, setActivePassport] = useState<NilamPassport | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const { user } = useAuth();
+  const { t } = useLocale();
 
   const currentSellerId = user?.sellerId ?? "";
 
@@ -98,13 +100,13 @@ export function PassportManagement({ products }: PassportManagementProps) {
         setPassports(passports.map((p) => (p.id === updatedPassport.id ? updatedPassport : p)));
         setIsEditing(false);
         setActivePassport(null);
-        showToast("Nilam Passport berhasil diajukan untuk peninjauan!", "success");
+        showToast(t("sellerPanel.passportSubmitted"), "success");
       } else {
         showToast(res.message, "error");
       }
     }).catch((err) => {
       console.error(err);
-      showToast("Gagal mengajukan Nilam Passport.", "error");
+      showToast(t("sellerPanel.passportSubmitFailed"), "error");
     });
   };
 
@@ -116,9 +118,9 @@ export function PassportManagement({ products }: PassportManagementProps) {
           <Compass className="h-6 w-6" />
         </div>
         <div className="space-y-1">
-          <h4 className="font-extrabold text-brand-950 text-sm">Apa itu Nilam Passport?</h4>
+          <h4 className="font-extrabold text-brand-950 text-sm">{t("sellerPanel.passportQuestion")}</h4>
           <p className="text-xs text-ink-600 leading-relaxed font-medium">
-            Nilam Passport merupakan fitur transparansi produk pada platform NILOKA. Penjual mengisi informasi transparansi produk saat membuat atau melengkapi produk, yang kemudian ditinjau oleh administrator sebelum dipublikasikan kepada konsumen guna meningkatkan transparansi dan kepercayaan.
+            {t("sellerPanel.passportIntro")}
           </p>
         </div>
       </div>

@@ -14,20 +14,7 @@ import {
 } from "lucide-react";
 import type { Article, ArticleCategory } from "@/lib/contracts";
 import { DiagnoseWidget } from "@/components/articles/diagnose-widget";
-
-const CATEGORIES: { value: "all" | ArticleCategory; label: string }[] = [
-  { value: "all", label: "Semua Kategori" },
-  { value: "pupuk", label: "Pupuk & Kompos" },
-  { value: "energi", label: "Energi Terbarukan" },
-  { value: "budidaya", label: "Budidaya Nilam" },
-  { value: "olahan", label: "Hilirisasi & Olahan" },
-];
-
-const TYPES = [
-  { value: "all", label: "Semua Tipe", icon: BookOpen },
-  { value: "text", label: "Artikel Teks", icon: FileText },
-  { value: "video", label: "Video Panduan", icon: Video },
-] as const;
+import { useLocale } from "@/context/locale-context";
 
 function getYouTubeId(url: string) {
   if (!url) return null;
@@ -42,6 +29,7 @@ type ArticleShellProps = {
 };
 
 export function ArticleShell({ articles }: ArticleShellProps) {
+  const { t, dateLocale } = useLocale();
   const allArticles = useMemo(() => articles, [articles]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<
@@ -52,6 +40,18 @@ export function ArticleShell({ articles }: ArticleShellProps) {
   );
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [activeVideoTitle, setActiveVideoTitle] = useState<string | null>(null);
+  const categories: { value: "all" | ArticleCategory; label: string }[] = [
+    { value: "all", label: t("publicPages.allCategories") },
+    { value: "pupuk", label: t("publicPages.fertilizerCompost") },
+    { value: "energi", label: t("publicPages.renewableEnergy") },
+    { value: "budidaya", label: t("publicPages.cultivation") },
+    { value: "olahan", label: t("publicPages.downstreamProcessing") },
+  ];
+  const types = [
+    { value: "all", label: t("publicPages.allTypes"), icon: BookOpen },
+    { value: "text", label: t("publicPages.textArticle"), icon: FileText },
+    { value: "video", label: t("publicPages.guideVideo"), icon: Video },
+  ] as const;
 
   // Client-side filtering for immediate feedback
   const filteredArticles = useMemo(() => {
@@ -111,7 +111,7 @@ export function ArticleShell({ articles }: ArticleShellProps) {
   };
 
   const getCategoryLabel = (cat: ArticleCategory) => {
-    return CATEGORIES.find((c) => c.value === cat)?.label || cat;
+    return categories.find((c) => c.value === cat)?.label || cat;
   };
 
   return (
@@ -124,9 +124,7 @@ export function ArticleShell({ articles }: ArticleShellProps) {
             <span className="text-brand-900 font-accent italic">Insight</span>
           </h1>
           <p className="mt-6 text-base text-ink-600 sm:text-lg">
-            Analisis kesehatan tanaman berbasis AI, panduan budidaya dan
-            pengolahan, hingga teknik pertanian ramah lingkungan dan ekonomi
-            sirkular dari limbah nilam.
+            {t("publicPages.articleSubtitle")}
           </p>
         </div>
       </div>
@@ -141,7 +139,7 @@ export function ArticleShell({ articles }: ArticleShellProps) {
             <Search className="absolute left-4 h-5 w-5 text-brand-700/50" />
             <input
               type="text"
-              placeholder="Cari artikel, video, atau topik pemupukan & limbah..."
+              placeholder={t("publicPages.searchArticlePlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-full border border-line bg-white-soft py-3.5 pl-12 pr-6 text-sm font-semibold outline-none shadow-sm focus:border-brand-700 focus:ring-2 focus:ring-brand-700/10 transition-all text-brand-950 placeholder:text-ink-600/50"
@@ -158,13 +156,13 @@ export function ArticleShell({ articles }: ArticleShellProps) {
 
           {/* Type Filter Buttons */}
           <div className="flex rounded-full border border-line bg-white-soft p-1 shadow-sm overflow-x-auto whitespace-nowrap">
-            {TYPES.map((t) => {
-              const Icon = t.icon;
-              const isActive = selectedType === t.value;
+            {types.map((type) => {
+              const Icon = type.icon;
+              const isActive = selectedType === type.value;
               return (
                 <button
-                  key={t.value}
-                  onClick={() => setSelectedType(t.value)}
+                  key={type.value}
+                  onClick={() => setSelectedType(type.value)}
                   className={`flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold transition-all cursor-pointer ${
                     isActive
                       ? "bg-brand-900 text-white-soft shadow-sm"
@@ -172,7 +170,7 @@ export function ArticleShell({ articles }: ArticleShellProps) {
                   }`}
                 >
                   <Icon className="h-4 w-4" />
-                  {t.label}
+                  {type.label}
                 </button>
               );
             })}
@@ -181,8 +179,8 @@ export function ArticleShell({ articles }: ArticleShellProps) {
 
         {/* Category Filters */}
         <div className="flex flex-wrap items-center gap-2 pb-2 overflow-x-auto scrollbar-none">
-          <span className="text-xs font-bold text-ink-600 mr-2">Kategori:</span>
-          {CATEGORIES.map((cat) => {
+          <span className="text-xs font-bold text-ink-600 mr-2">{t("publicPages.category")}</span>
+          {categories.map((cat) => {
             const isActive = selectedCategory === cat.value;
             return (
               <button
@@ -234,7 +232,7 @@ export function ArticleShell({ articles }: ArticleShellProps) {
                     <button
                       onClick={() => handlePlayVideo(article)}
                       className="absolute inset-0 flex items-center justify-center bg-brand-950/30 transition-opacity hover:bg-brand-950/45 cursor-pointer"
-                      aria-label="Putar video"
+                      aria-label={t("publicPages.playVideo")}
                     >
                       <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white-soft/90 text-brand-900 shadow-lg transition-transform duration-300 group-hover:scale-110">
                         <Play className="h-6 w-6 fill-brand-900 pl-0.5" />
@@ -259,13 +257,13 @@ export function ArticleShell({ articles }: ArticleShellProps) {
                     <span className="flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5" />
                       {isVideo
-                        ? `${article.videoDuration} durasi`
+                        ? `${article.videoDuration} ${t("publicPages.duration")}`
                         : article.readTime}
                     </span>
                     <span>•</span>
                     <span>
                       {new Date(article.publishedAt).toLocaleDateString(
-                        "id-ID",
+                        dateLocale,
                         { year: "numeric", month: "short", day: "numeric" },
                       )}
                     </span>
@@ -314,14 +312,14 @@ export function ArticleShell({ articles }: ArticleShellProps) {
                         onClick={() => handlePlayVideo(article)}
                         className="flex items-center gap-1 text-xs font-extrabold text-gold-600 hover:text-gold-500 cursor-pointer"
                       >
-                        Tonton Video <Play className="h-3 w-3 fill-gold-600" />
+                        {t("publicPages.watchVideo")} <Play className="h-3 w-3 fill-gold-600" />
                       </button>
                     ) : (
                       <Link
                         href={`/artikel/${article.slug}`}
                         className="flex items-center gap-1 text-xs font-extrabold text-brand-800 hover:text-brand-700"
                       >
-                        Baca Selengkapnya{" "}
+                        {t("publicPages.readMore")}{" "}
                         <span className="transition-transform duration-200 group-hover:translate-x-0.5">
                           →
                         </span>
@@ -340,12 +338,10 @@ export function ArticleShell({ articles }: ArticleShellProps) {
             <Search className="h-8 w-8" />
           </div>
           <h3 className="text-lg font-bold text-brand-950">
-            Tidak ada hasil ditemukan
+            {t("publicPages.noArticleResult")}
           </h3>
           <p className="mt-2 text-sm text-ink-600 max-w-sm">
-            Tidak ada artikel atau video yang cocok dengan pencarian &quot;
-            {searchQuery}&quot; di kategori ini. Coba periksa ejaan atau ubah
-            filter Anda.
+            {t("publicPages.noArticleResultBody")} &quot;{searchQuery}&quot;.
           </p>
           <button
             onClick={() => {
@@ -355,7 +351,7 @@ export function ArticleShell({ articles }: ArticleShellProps) {
             }}
             className="mt-6 rounded-full bg-brand-900 px-6 py-2.5 text-xs font-bold text-white-soft hover:bg-brand-800 transition-all cursor-pointer"
           >
-            Reset Semua Filter
+            {t("publicPages.resetAllFilters")}
           </button>
         </div>
       )}
@@ -378,7 +374,7 @@ export function ArticleShell({ articles }: ArticleShellProps) {
                   setActiveVideoTitle(null);
                 }}
                 className="rounded-full bg-brand-950/50 p-2 text-white-soft/75 hover:bg-brand-950 hover:text-white-soft transition-all cursor-pointer"
-                aria-label="Tutup video"
+                aria-label={t("publicPages.closeVideo")}
               >
                 <X className="h-5 w-5" />
               </button>

@@ -3,6 +3,7 @@
 import { Trash2, Percent, Tag, Truck } from "lucide-react";
 import type { Promo, PromoType, PromoStatus } from "@/lib/contracts";
 import { formatRupiah } from "@/lib/formatters";
+import { useLocale } from "@/context/locale-context";
 
 type PromoTableProps = {
   promos: Promo[];
@@ -27,12 +28,14 @@ export function PromoTable({
   onOpenEdit,
   onDelete,
 }: PromoTableProps) {
+  const { t } = useLocale();
+
   const getStatusBadge = (status: PromoStatus) => {
     const map: Record<PromoStatus, { text: string; cls: string }> = {
-      active: { text: "Aktif", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
-      scheduled: { text: "Terjadwal", cls: "bg-blue-50 text-blue-800 border-blue-200" },
-      expired: { text: "Kedaluwarsa", cls: "bg-red-50 text-red-800 border-red-200" },
-      disabled: { text: "Dinonaktifkan", cls: "bg-cream-100 text-ink-600 border-line" },
+      active: { text: t("common.active"), cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+      scheduled: { text: t("sellerPanel.scheduled"), cls: "bg-blue-50 text-blue-800 border-blue-200" },
+      expired: { text: t("sellerPanel.expired"), cls: "bg-red-50 text-red-800 border-red-200" },
+      disabled: { text: t("sellerPanel.disabled"), cls: "bg-cream-100 text-ink-600 border-line" },
     };
     const found = map[status] || map.disabled;
     return (
@@ -77,7 +80,7 @@ export function PromoTable({
                   {promo.title}
                 </h4>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold text-ink-600 uppercase">KODE KUPON:</span>
+                  <span className="text-[10px] font-bold text-ink-600 uppercase">{t("sellerPanel.couponCode")}</span>
                   <code className="text-xs font-mono font-bold text-brand-950 bg-cream-50 border border-line/55 px-2 py-0.5 rounded">
                     {promo.code}
                   </code>
@@ -87,25 +90,25 @@ export function PromoTable({
               {/* Discount details */}
               <div className="pt-1.5 space-y-1 border-t border-line/30">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-ink-600 font-medium">Potongan</span>
+                  <span className="text-ink-600 font-medium">{t("sellerPanel.discount")}</span>
                   <strong className="font-extrabold text-brand-950">
                     {promo.type === "percentage"
                       ? `${promo.value}%`
                       : promo.type === "fixed-amount"
                       ? formatRupiah(promo.value)
-                      : "Gratis Ongkir"}
+                      : t("sellerPanel.freeShipping")}
                   </strong>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-ink-650 font-medium">Minimal Belanja</span>
+                  <span className="text-ink-650 font-medium">{t("sellerPanel.minimumSpend")}</span>
                   <strong className="font-bold text-brand-950">
                     {formatRupiah(promo.minSubtotal.amount)}
                   </strong>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-ink-650 font-medium">Klaim Terpakai</span>
+                  <span className="text-ink-650 font-medium">{t("sellerPanel.claimsUsed")}</span>
                   <strong className="font-bold text-brand-950">
-                    {promo.usedCount} / {promo.usageLimit} kali
+                    {promo.usedCount} / {promo.usageLimit} {t("sellerPanel.timesUnit")}
                   </strong>
                 </div>
               </div>
@@ -117,12 +120,12 @@ export function PromoTable({
                 onClick={() => onOpenEdit(promo)}
                 className="flex-1 py-2 bg-cream-100 hover:bg-cream-250 border border-line text-brand-950 font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                Edit
+                {t("common.edit")}
               </button>
               <button
                 onClick={() => onDelete(promo.id)}
                 className="p-2 bg-red-50 hover:bg-red-100 border border-red-200/50 text-red-700 rounded-xl transition-colors cursor-pointer"
-                aria-label="Hapus promo"
+                aria-label={t("sellerPanel.deletePromo")}
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -135,7 +138,7 @@ export function PromoTable({
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-line/40">
           <span className="text-xs font-semibold text-ink-600">
-            Menampilkan <strong className="text-brand-950">{startIndex + 1}</strong> - <strong className="text-brand-950">{Math.min(startIndex + itemsPerPage, totalCount)}</strong> dari <strong className="text-brand-950">{totalCount}</strong> voucher
+            {t("sellerPanel.showing")} <strong className="text-brand-950">{startIndex + 1}</strong> - <strong className="text-brand-950">{Math.min(startIndex + itemsPerPage, totalCount)}</strong> {t("sellerPanel.from")} <strong className="text-brand-950">{totalCount}</strong> {t("sellerPanel.voucherUnit")}
           </span>
           <div className="flex gap-2">
             <button
@@ -143,7 +146,7 @@ export function PromoTable({
               disabled={currentPage === 1}
               className="py-1.5 px-4 bg-white-soft border border-line rounded-xl text-xs font-bold text-brand-950 hover:bg-cream-100 disabled:opacity-50 disabled:hover:bg-white-soft transition-all cursor-pointer"
             >
-              Sebelumnya
+              {t("pagination.previous")}
             </button>
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
               <button
@@ -163,7 +166,7 @@ export function PromoTable({
               disabled={currentPage === totalPages}
               className="py-1.5 px-4 bg-white-soft border border-line rounded-xl text-xs font-bold text-brand-950 hover:bg-cream-100 disabled:opacity-50 disabled:hover:bg-white-soft transition-all cursor-pointer"
             >
-              Berikutnya
+              {t("pagination.next")}
             </button>
           </div>
         </div>

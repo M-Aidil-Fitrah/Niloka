@@ -11,6 +11,7 @@ import { PromoManagement } from "./promo-management";
 import { OrderManagement } from "./order-management";
 import type { Product, AmpasListing, Promo, OrderTracking } from "@/lib/contracts";
 import { useAuth } from "@/context/auth-context";
+import { useLocale } from "@/context/locale-context";
 
 type SellerDashboardShellProps = {
   products: Product[];
@@ -41,15 +42,16 @@ export function SellerDashboardShell({
   const [activeTab, setActiveTab] = useState("overview");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { user } = useAuth();
+  const { t } = useLocale();
 
   const navigation = [
-    { id: "overview", label: "Ringkasan Toko", icon: LayoutDashboard },
-    { id: "orders", label: "Pesanan", icon: Package, count: orders.filter((o) => o.paymentStatus === "paid" || o.paymentStatus === "pending").length },
-    { id: "products", label: "Katalog Produk", icon: ShoppingBag, count: products.length },
-    { id: "ampas", label: "Ampas Nilam", icon: Leaf, count: ampasListings.length },
+    { id: "overview", label: t("dashboard.sellerOverview"), icon: LayoutDashboard },
+    { id: "orders", label: t("dashboard.sellerOrders"), icon: Package, count: orders.filter((o) => o.paymentStatus === "paid" || o.paymentStatus === "pending").length },
+    { id: "products", label: t("dashboard.sellerProducts"), icon: ShoppingBag, count: products.length },
+    { id: "ampas", label: t("dashboard.sellerAmpas"), icon: Leaf, count: ampasListings.length },
     { id: "passport", label: "Nilam Passport", icon: ShieldCheck },
-    { id: "promos", label: "Voucher Promosi", icon: Tag, count: promos.length },
-    { id: "logs", label: "Log Aktivitas", icon: FileText },
+    { id: "promos", label: t("dashboard.sellerPromos"), icon: Tag, count: promos.length },
+    { id: "logs", label: t("dashboard.sellerLogs"), icon: FileText },
   ];
 
   const renderContent = () => {
@@ -113,21 +115,21 @@ export function SellerDashboardShell({
   const getSubTitle = () => {
     switch (activeTab) {
       case "overview":
-        return "Ikhtisar lengkap penjualan dan aktivitas tokomu";
+        return t("dashboard.sellerOverviewSubtitle");
       case "orders":
-        return "Pantau dan proses pesanan dari pembeli";
+        return t("dashboard.sellerOrdersSubtitle");
       case "products":
-        return "Atur informasi deskripsi, stok, serta harga coret produk retail";
+        return t("dashboard.sellerProductsSubtitle");
       case "ampas":
-        return "Kelola penawaran residu sulingan nilam untuk pasar sirkular";
+        return t("dashboard.sellerAmpasSubtitle");
       case "passport":
-        return "Isi dokumen penelusuran asal-usul panen produk";
+        return t("dashboard.sellerPassportSubtitle");
       case "promos":
-        return "Klaim kupon promo diskon potongan belanja pembeli";
+        return t("dashboard.sellerPromosSubtitle");
       case "logs":
-        return "Lacak histori modifikasi katalog produk dan draf passport";
+        return t("dashboard.sellerLogsSubtitle");
       default:
-        return "Portal Mitra Penjual Niloka";
+        return t("dashboard.sellerDefaultSubtitle");
     }
   };
 
@@ -147,12 +149,12 @@ export function SellerDashboardShell({
           title={navigation.find((item) => item.id === activeTab)?.label || "Dashboard"}
           subtitle={getSubTitle()}
           profileName={user?.name || "Aceh Aroma Co."}
-          profileRole={user?.sellerType ? `Mitra ${user.sellerType.toUpperCase()}` : "Penyuling Mitra"}
+          profileRole={user?.sellerType ? `Mitra ${user.sellerType.toUpperCase()}` : t("dashboard.partnerDistiller")}
           profileImage={undefined}
           onMenuClick={() => setIsSidebarOpen(true)}
           chatHref="/chat?mode=seller"
           backToUrl="/"
-          backToLabel="Kembali ke Pasar"
+          backToLabel={t("dashboard.backToMarket")}
         />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6">

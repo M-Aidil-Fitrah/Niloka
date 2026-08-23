@@ -1,5 +1,6 @@
 import React from "react";
 import { User, Phone, FileText } from "lucide-react";
+import { useLocale } from "@/context/locale-context";
 
 interface StepPersonalInfoProps {
   name: string;
@@ -20,17 +21,18 @@ export function StepPersonalInfo({
   setNik,
   errors
 }: StepPersonalInfoProps) {
+  const { t } = useLocale();
   return (
     <div className="space-y-4 animate-fade-in">
       <div>
-        <h3 className="text-lg font-extrabold text-brand-950 font-accent">Informasi Pribadi</h3>
-        <p className="text-xs text-ink-600 font-semibold">Silakan isi data diri lengkap sesuai KTP Anda.</p>
+        <h3 className="text-lg font-extrabold text-brand-950 font-accent">{t("applySeller.personalInfoTitle")}</h3>
+        <p className="text-xs text-ink-600 font-semibold">{t("applySeller.personalInfoBody")}</p>
       </div>
 
       {/* Nama Lengkap */}
       <div>
         <label htmlFor="name" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-          Nama Lengkap
+          {t("auth.fullName")}
         </label>
         <div className="relative rounded-full shadow-sm">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -45,7 +47,7 @@ export function StepPersonalInfo({
             className={`block w-full pl-9 pr-4 py-2.5 bg-white border rounded-full focus:outline-none focus:ring-2 focus:ring-brand-900/10 focus:border-brand-900 text-xs placeholder:text-ink-600/35 text-brand-950 font-semibold transition-all ${
               errors.name ? "border-red-500" : "border-line/45"
             }`}
-            placeholder="Nama sesuai KTP"
+            placeholder={t("applySeller.nameKtpPlaceholder")}
           />
         </div>
         {errors.name && (
@@ -56,7 +58,7 @@ export function StepPersonalInfo({
       {/* Nomor HP/WA */}
       <div>
         <label htmlFor="phone" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-          Nomor HP / WhatsApp
+          {t("applySeller.phoneWhatsapp")}
         </label>
         <div className="relative rounded-full shadow-sm">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -82,7 +84,7 @@ export function StepPersonalInfo({
       {/* NIK KTP */}
       <div>
         <label htmlFor="nik" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-          NIK KTP (16 Digit)
+          {t("applySeller.nikKtp")}
         </label>
         <div className="relative rounded-full shadow-sm">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">

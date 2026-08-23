@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/icons";
 import { footerColumns } from "@/lib/landing-types";
 import { showToast } from "@/lib/toast";
+import { useLocale } from "@/context/locale-context";
 
 type SocialLink = {
   id: string;
@@ -57,18 +58,20 @@ const footerLinkHref: Record<string, string> = {
 };
 
 export function SiteFooter() {
+  const { t } = useLocale();
+
   const handleNewsletterSubmit = useCallback((e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const emailInput = form.elements.namedItem("email") as HTMLInputElement;
     const email = emailInput?.value?.trim();
     if (!email) {
-      showToast("Silakan masukkan email Anda.", "info");
+      showToast(t("global.emailRequired"), "info");
       return;
     }
-    showToast("Terima kasih! Anda telah berlangganan newsletter NILOKA.", "success");
+    showToast(t("global.newsletterSuccess"), "success");
     emailInput.value = "";
-  }, []);
+  }, [t]);
 
   return (
     <footer className="mt-8 border-t border-line bg-cream-100" id="seller">
@@ -76,25 +79,24 @@ export function SiteFooter() {
         <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
           <div>
             <p className="max-w-lg text-sm font-bold leading-6 text-ink-900">
-              Ikuti newsletter NILOKA untuk info produk terbaru, onboarding
-              seller, dan update ekonomi sirkular.
+              {t("global.newsletterBody")}
             </p>
             <form onSubmit={handleNewsletterSubmit} className="mt-6 flex max-w-xl flex-col gap-3 rounded-3xl bg-white-soft p-2 sm:flex-row sm:rounded-full">
               <label className="sr-only" htmlFor="newsletter-email">
-                Email newsletter
+                {t("global.newsletterEmail")}
               </label>
               <input
                 className="min-h-12 flex-1 rounded-full bg-transparent px-5 text-sm outline-none placeholder:text-ink-600"
                 id="newsletter-email"
                 name="email"
-                placeholder="Masukkan email Anda"
+                placeholder={t("global.newsletterPlaceholder")}
                 type="email"
                 required
               />
-              <Button type="submit" className="min-w-36">Berlangganan</Button>
+              <Button type="submit" className="min-w-36">{t("global.subscribe")}</Button>
             </form>
             <p className="mt-4 text-xs leading-5 text-ink-600">
-              Dengan berlangganan, Anda setuju menerima pembaruan dari NILOKA.
+              {t("global.newsletterConsent")}
             </p>
             <div className="mt-8 flex gap-3">
               {socialLinks.map((item) => (
@@ -141,9 +143,9 @@ export function SiteFooter() {
         </div>
 
         <div className="border-brand-900/15 pt-5 text-xs font-semibold text-ink-600 sm:flex sm:items-center sm:justify-between">
-          <p>© 2026 Niloka. All rights reserved.</p>
+          <p>{t("global.copyright")}</p>
           <p className="mt-2 sm:mt-0">
-            Curated in Aceh for a more transparent patchouli ecosystem.
+            {t("global.footerTagline")}
           </p>
         </div>
       </div>

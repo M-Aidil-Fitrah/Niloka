@@ -23,19 +23,20 @@ import { useAuth } from "@/context/auth-context";
 import { searchProductPreviewAction } from "@/lib/actions/product-actions";
 import type { SearchPreviewItem } from "@/lib/actions/product-actions";
 import { useCurrency } from "@/context/currency-context";
-import { CurrencySelector } from "@/components/ui/currency-selector";
+import { useLocale } from "@/context/locale-context";
+import { GlobalPreferencesSelector } from "@/components/ui/global-preferences-selector";
 
 type NavItem = {
-  label: string;
+  labelKey: string;
   href: string;
 };
 
 const navItems: NavItem[] = [
-  { label: "Shop", href: "/products" },
-  { label: "Nilam Insight", href: "/artikel" },
-  { label: "Nilam Passport", href: "/passport" },
-  { label: "Ampas Nilam", href: "/ampas" },
-  { label: "Nilam Hub", href: "/nilam-hub" },
+  { labelKey: "nav.shop", href: "/products" },
+  { labelKey: "nav.insight", href: "/artikel" },
+  { labelKey: "nav.passport", href: "/passport" },
+  { labelKey: "nav.ampas", href: "/ampas" },
+  { labelKey: "nav.hub", href: "/nilam-hub" },
 ];
 
 export function SiteNavbar() {
@@ -58,6 +59,7 @@ export function SiteNavbar() {
   const isLight = pathname !== "/";
   const { totalCount, openCartDrawer } = useCart();
   const { formatPrice } = useCurrency();
+  const { t } = useLocale();
 
   const closeMenus = useCallback(() => {
     setIsMobileMenuOpen(false);
@@ -192,7 +194,7 @@ export function SiteNavbar() {
                 isLight ? "hover:text-brand-700" : "hover:text-gold-500",
               )}
             >
-              {item.label}
+              {t(item.labelKey)}
             </Link>
           ))}
         </nav>
@@ -210,7 +212,7 @@ export function SiteNavbar() {
             >
               <SearchIcon className="text-brand-700 shrink-0" />
               <label htmlFor="nav-search-desktop" className="sr-only">
-                Cari produk
+                {t("nav.searchProduct")}
               </label>
               <input
                 ref={searchRef}
@@ -226,7 +228,7 @@ export function SiteNavbar() {
                     ? "placeholder:text-ink-600/70"
                     : "placeholder:text-ink-600",
                 )}
-                placeholder="Search product..."
+                placeholder={t("nav.searchPlaceholder")}
                 type="search"
               />
             </form>
@@ -276,7 +278,7 @@ export function SiteNavbar() {
                   }}
                   className="block border-t border-line/40 px-4 py-2.5 text-center text-xs font-bold text-brand-700 transition-colors hover:bg-cream-50"
                 >
-                  Lihat semua hasil &ldquo;{searchValue}&rdquo;
+                  {t("nav.seeAllResults")} &ldquo;{searchValue}&rdquo;
                 </Link>
               </div>
             )}
@@ -288,14 +290,14 @@ export function SiteNavbar() {
             )}
           </div>
 
-          <CurrencySelector
+          <GlobalPreferencesSelector
             theme={isLight ? "light" : "dark"}
             className="mr-1 hidden lg:inline-block"
           />
 
           <Link
             href="/chat"
-            aria-label="Buka chat"
+            aria-label={t("nav.openChat")}
             className={cn(
               "relative inline-flex size-10 items-center justify-center rounded-full border backdrop-blur transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500",
               isLight
@@ -312,7 +314,7 @@ export function SiteNavbar() {
 
           <button
             onClick={openCartDrawer}
-            aria-label="Buka keranjang"
+            aria-label={t("nav.openCart")}
             className={cn(
               "relative inline-flex size-10 items-center justify-center rounded-full border backdrop-blur transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 cursor-pointer",
               isLight
@@ -331,7 +333,7 @@ export function SiteNavbar() {
 
           <div className="relative">
             <IconButton
-              label="Buka akun"
+              label={t("nav.openAccount")}
               theme={isLight ? "light" : "dark"}
               aria-expanded={isUserMenuOpen}
               aria-controls="user-menu-dropdown"
@@ -351,10 +353,10 @@ export function SiteNavbar() {
                     <div className="border-b border-line/40 pb-3">
                       <p className="text-xs font-extrabold text-gold-700 uppercase tracking-wider">
                         {user.role === "admin"
-                          ? "Administrator"
+                          ? t("account.administrator")
                           : user.role === "seller"
-                            ? "Penjual (Seller)"
-                            : "Pembeli"}
+                            ? t("account.seller")
+                            : t("account.buyer")}
                       </p>
                       <p className="text-sm font-bold truncate mt-0.5">
                         {user.name}
@@ -372,7 +374,7 @@ export function SiteNavbar() {
                           className="flex items-center gap-2 p-2.5 rounded-xl hover:bg-cream-100/50 transition-all"
                         >
                           <Package className="h-4 w-4 text-brand-700" />
-                          Pesanan Saya
+                          {t("account.orders")}
                         </Link>
                       )}
 
@@ -383,7 +385,7 @@ export function SiteNavbar() {
                           className="flex items-center gap-2 p-2.5 rounded-xl hover:bg-cream-100/50 transition-all"
                         >
                           <Briefcase className="h-4 w-4 text-brand-700" />
-                          Dashboard Seller
+                          {t("account.sellerDashboard")}
                         </Link>
                       )}
 
@@ -394,7 +396,7 @@ export function SiteNavbar() {
                           className="flex items-center gap-2 p-2.5 rounded-xl hover:bg-cream-100/50 transition-all"
                         >
                           <Shield className="h-4 w-4 text-brand-700" />
-                          Panel Admin
+                          {t("account.adminPanel")}
                         </Link>
                       )}
 
@@ -405,7 +407,7 @@ export function SiteNavbar() {
                           className="flex items-center gap-2 p-2.5 rounded-xl hover:bg-cream-100/50 transition-all"
                         >
                           <Briefcase className="h-4 w-4 text-brand-700" />
-                          Ajukan Seller
+                          {t("account.applySeller")}
                         </Link>
                       )}
 
@@ -417,14 +419,14 @@ export function SiteNavbar() {
                         className="flex items-center gap-2 p-2.5 rounded-xl text-red-600 hover:bg-red-50 transition-all text-left w-full cursor-pointer"
                       >
                         <LogOut className="h-4 w-4" />
-                        Keluar
+                        {t("account.logout")}
                       </button>
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     <p className="text-xs font-bold text-ink-600">
-                      Silakan masuk ke akun Anda untuk bertransaksi.
+                      {t("account.loginPrompt")}
                     </p>
                     <div className="flex flex-col gap-2">
                       <Link
@@ -432,14 +434,14 @@ export function SiteNavbar() {
                         onClick={() => setIsUserMenuOpen(false)}
                         className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-full shadow-sm text-xs font-bold !text-white bg-brand-950 hover:bg-brand-900 transition-all"
                       >
-                        Masuk (Login)
+                        {t("account.login")}
                       </Link>
                       <Link
                         href="/auth/register"
                         onClick={() => setIsUserMenuOpen(false)}
                         className="w-full flex justify-center py-2.5 px-4 border border-line rounded-full text-xs font-bold text-brand-950 bg-cream-50 hover:bg-cream-100 transition-all"
                       >
-                        Daftar (Register)
+                        {t("account.register")}
                       </Link>
                     </div>
                   </div>
@@ -456,7 +458,7 @@ export function SiteNavbar() {
                 ? "border-line/45 bg-cream-100/70 text-brand-950 hover:bg-cream-200"
                 : "border-white-soft/20 bg-white-soft/10 text-white-soft hover:bg-white-soft/20",
             )}
-            aria-label={isMobileMenuOpen ? "Tutup menu" : "Buka menu"}
+            aria-label={isMobileMenuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-menu-panel"
           >
@@ -486,14 +488,14 @@ export function SiteNavbar() {
                   pathname === item.href && "bg-cream-100 text-brand-900",
                 )}
               >
-                {item.label}
+                {t(item.labelKey)}
               </Link>
             ))}
           </nav>
 
           <div className="flex items-center justify-between px-4 py-2 border-t border-line/45 pt-4">
-            <span className="text-xs font-bold text-ink-600">Pilih Mata Uang:</span>
-            <CurrencySelector theme="light" />
+            <span className="text-xs font-bold text-ink-600">{t("nav.preferences")}</span>
+            <GlobalPreferencesSelector theme="light" />
           </div>
 
           <div className="pt-3 border-t border-line/45 md:hidden">
@@ -503,7 +505,7 @@ export function SiteNavbar() {
             >
               <SearchIcon className="text-brand-700 shrink-0" />
               <label htmlFor="nav-search-mobile" className="sr-only">
-                Cari produk
+                {t("nav.searchProduct")}
               </label>
               <input
                 ref={mobileSearchRef}
@@ -511,7 +513,7 @@ export function SiteNavbar() {
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
                 className="w-full bg-transparent text-xs font-semibold outline-none placeholder:text-ink-600/70"
-                placeholder="Cari produk..."
+                placeholder={t("nav.searchPlaceholder")}
                 type="search"
               />
             </form>

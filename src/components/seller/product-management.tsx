@@ -7,12 +7,14 @@ import { ProductTable } from "./product/product-table";
 import { ProductDrawer } from "./product/product-drawer";
 import { useAuth } from "@/context/auth-context";
 import { saveProductAction, deleteProductAction } from "@/lib/actions/product-actions";
+import { useLocale } from "@/context/locale-context";
 
 type ProductManagementProps = {
   products: Product[];
 };
 
 export function ProductManagement({ products: initialProducts }: ProductManagementProps) {
+  const { t } = useLocale();
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [isEditing, setIsEditing] = useState(false);
@@ -43,7 +45,7 @@ export function ProductManagement({ products: initialProducts }: ProductManageme
 
   const handleOpenAdd = () => {
     if (!currentSellerId) {
-      showToast("Akun ini belum terhubung ke profil seller.", "error");
+      showToast(t("sellerPanel.noSellerProfile"), "error");
       return;
     }
 
@@ -82,19 +84,19 @@ export function ProductManagement({ products: initialProducts }: ProductManageme
         if (currentPage > newTotalPages && newTotalPages > 0) {
           setCurrentPage(newTotalPages);
         }
-        showToast("Produk berhasil dihapus dari katalog.", "success");
+        showToast(t("sellerPanel.productDeleted"), "success");
       } else {
         showToast(res.message, "error");
       }
     }).catch((err) => {
       console.error(err);
-      showToast("Gagal menghapus produk.", "error");
+      showToast(t("sellerPanel.productDeleteFailed"), "error");
     });
   };
 
   const handleSave = () => {
     if (!activeProduct?.name || !activeProduct?.price?.amount) {
-      showToast("Nama produk dan harga wajib diisi.", "warning");
+      showToast(t("sellerPanel.productRequired"), "warning");
       return;
     }
 
@@ -113,13 +115,13 @@ export function ProductManagement({ products: initialProducts }: ProductManageme
         }
         setIsEditing(false);
         setActiveProduct(null);
-        showToast("Produk berhasil disimpan ke katalog!", "success");
+        showToast(t("sellerPanel.productSaved"), "success");
       } else {
         showToast(res.message, "error");
       }
     }).catch((err) => {
       console.error(err);
-      showToast("Gagal menyimpan produk.", "error");
+      showToast(t("sellerPanel.productSaveFailed"), "error");
     });
   };
 

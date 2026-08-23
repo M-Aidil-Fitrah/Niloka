@@ -5,6 +5,7 @@ import { StarIcon } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import type { Review, ReviewTag } from "@/lib/contracts";
 import { submitReviewAction } from "@/lib/actions/review-actions";
+import { useLocale } from "@/context/locale-context";
 
 type ProductReviewsProps = {
   reviews: Review[];
@@ -12,15 +13,16 @@ type ProductReviewsProps = {
   sellerId: string;
 };
 
-const AVAILABLE_TAGS: { key: ReviewTag; label: string }[] = [
-  { key: "authentic-aroma", label: "✨ Aroma Autentik" },
-  { key: "fast-delivery", label: "⚡ Pengiriman Cepat" },
-  { key: "clear-passport", label: "📜 Transparansi Paspor" },
-  { key: "good-packaging", label: "📦 Kemasan Rapi" },
-  { key: "repeat-order", label: "🔄 Order Lagi" },
-];
-
 export function ProductReviews({ reviews: initialReviews, productId, sellerId }: ProductReviewsProps) {
+  const { locale, t } = useLocale();
+  const dateLocale = locale === "en" ? "en-US" : "id-ID";
+  const availableTags: { key: ReviewTag; label: string }[] = [
+    { key: "authentic-aroma", label: `✨ ${t("catalog.authenticAroma")}` },
+    { key: "fast-delivery", label: `⚡ ${t("catalog.fastDelivery")}` },
+    { key: "clear-passport", label: `📜 ${t("catalog.clearPassport")}` },
+    { key: "good-packaging", label: `📦 ${t("catalog.goodPackaging")}` },
+    { key: "repeat-order", label: `🔄 ${t("catalog.repeatOrder")}` },
+  ];
   const [reviewsList, setReviewsList] = useState<Review[]>(initialReviews);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -72,7 +74,7 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
         alert(result.message);
       }
     } catch {
-      alert("Gagal mengirimkan ulasan. Silakan login terlebih dahulu.");
+      alert(t("catalog.submitReviewFailed"));
     } finally {
       setSubmitting(false);
     }
@@ -83,8 +85,8 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
       {/* Header */}
       <div className="flex items-center justify-between border-b border-line/60 pb-5 flex-wrap gap-4">
         <div>
-          <h3 className="text-lg font-bold text-brand-950">Ulasan Pelanggan</h3>
-          <p className="text-xs text-ink-600">Pendapat jujur mereka yang telah mencoba produk ini</p>
+          <h3 className="text-lg font-bold text-brand-950">{t("catalog.customerReviews")}</h3>
+          <p className="text-xs text-ink-600">{t("catalog.reviewsSubtitle")}</p>
         </div>
 
         <div className="flex items-center gap-4">
@@ -102,7 +104,7 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
                     />
                   ))}
                 </div>
-                <span className="text-[9px] font-bold text-ink-600 mt-0.5">{reviewsList.length} ulasan</span>
+                <span className="text-[9px] font-bold text-ink-600 mt-0.5">{reviewsList.length} {t("catalog.reviews")}</span>
               </div>
             </div>
           )}
@@ -111,7 +113,7 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
             onClick={() => setIsFormOpen(!isFormOpen)}
             className="h-9 px-4 rounded-xl text-xs font-bold bg-brand-900 hover:bg-brand-850 text-white-soft shadow-sm"
           >
-            {isFormOpen ? "Tutup Form" : "Tulis Ulasan"}
+            {isFormOpen ? t("catalog.closeForm") : t("catalog.writeReview")}
           </Button>
         </div>
       </div>
@@ -123,12 +125,12 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
           className="bg-cream-50/50 border border-line/65 rounded-2xl p-5 space-y-4 animate-in slide-in-from-top-4 duration-300 text-xs"
         >
           <h4 className="text-xs font-extrabold text-brand-950 uppercase tracking-wider">
-            Bagikan Pengalaman Anda
+            {t("catalog.shareExperience")}
           </h4>
 
           {/* Interactive Star Rating */}
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-600 block">Rating Bintang *</span>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-600 block">{t("catalog.starRating")} *</span>
             <div className="flex gap-1.5 items-center">
               {Array.from({ length: 5 }).map((_, i) => {
                 const starVal = i + 1;
@@ -152,14 +154,14 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
               })}
               <span className="text-[11px] font-bold text-brand-900 ml-1.5">
                 {rating === 5
-                  ? "Sangat Puas (5)"
+                  ? `${t("catalog.verySatisfied")} (5)`
                   : rating === 4
-                  ? "Puas (4)"
+                  ? `${t("catalog.satisfied")} (4)`
                   : rating === 3
-                  ? "Cukup (3)"
+                  ? `${t("catalog.neutral")} (3)`
                   : rating === 2
-                  ? "Kecewa (2)"
-                  : "Sangat Kecewa (1)"}
+                  ? `${t("catalog.disappointed")} (2)`
+                  : `${t("catalog.veryDisappointed")} (1)`}
               </span>
             </div>
           </div>
@@ -167,12 +169,12 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
           <div className="grid gap-3 sm:grid-cols-2">
             {/* Name */}
             <div className="space-y-1">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-ink-600 block">Nama Anda *</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-ink-600 block">{t("catalog.yourName")} *</label>
               <input
                 type="text"
                 required
                 className="w-full h-10 rounded-xl border border-line bg-white px-3 text-xs font-semibold text-brand-950 focus:border-brand-700 outline-none"
-                placeholder="Masukkan nama lengkap / anonim"
+                placeholder={t("catalog.namePlaceholder")}
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
               />
@@ -180,9 +182,9 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
 
             {/* Experience Tags */}
             <div className="space-y-1 sm:col-span-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-600 block">Tag Pengalaman</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-600 block">{t("catalog.experienceTags")}</span>
               <div className="flex flex-wrap gap-1.5 mt-1.5">
-                {AVAILABLE_TAGS.map((tag) => {
+                {availableTags.map((tag) => {
                   const isSelected = selectedTags.includes(tag.key);
                   return (
                     <button
@@ -205,12 +207,12 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
 
             {/* Body */}
             <div className="space-y-1 sm:col-span-2">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-ink-600 block">Deskripsi Ulasan *</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-ink-600 block">{t("catalog.reviewDescription")} *</label>
               <textarea
                 required
                 rows={3}
                 className="w-full rounded-xl border border-line bg-white p-3 text-xs font-semibold text-brand-950 focus:border-brand-700 outline-none resize-none"
-                placeholder="Bagikan ulasan jujur Anda tentang kualitas produk, aroma, daya tahan, atau kemasan..."
+                placeholder={t("catalog.reviewPlaceholder")}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
               />
@@ -223,14 +225,14 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
               onClick={() => setIsFormOpen(false)}
               className="h-9 px-4 rounded-xl border border-line hover:bg-cream-100 text-brand-950 font-bold"
             >
-              Batal
+              {t("catalog.cancel")}
             </button>
             <Button
               type="submit"
               disabled={submitting}
               className="h-9 px-5 rounded-xl bg-brand-900 hover:bg-brand-850 text-white-soft font-bold disabled:opacity-50"
             >
-              {submitting ? "Mengirim..." : "Kirim Ulasan"}
+              {submitting ? t("catalog.sending") : t("catalog.submitReview")}
             </Button>
           </div>
         </form>
@@ -256,7 +258,7 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
                     </div>
                   </div>
                   <span className="text-[10px] font-bold text-ink-600 bg-cream-100/60 border border-line/40 px-2 py-0.5 rounded-lg">
-                    {new Date(review.createdAt).toLocaleDateString("id-ID", {
+                    {new Date(review.createdAt).toLocaleDateString(dateLocale, {
                       day: "numeric",
                       month: "short",
                       year: "numeric",
@@ -268,7 +270,7 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
                 {review.tags && review.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {review.tags.map((tagKey) => {
-                      const matchedTag = AVAILABLE_TAGS.find((t) => t.key === tagKey);
+                      const matchedTag = availableTags.find((tag) => tag.key === tagKey);
                       return (
                         <span
                           key={tagKey}
@@ -288,8 +290,8 @@ export function ProductReviews({ reviews: initialReviews, productId, sellerId }:
         </div>
       ) : (
         <div className="py-8 text-center bg-cream-50/20 border border-dashed border-line/80 rounded-2xl">
-          <p className="text-xs text-ink-600 font-bold">Belum ada ulasan untuk produk ini.</p>
-          <p className="text-[10px] text-ink-600 mt-1">Jadilah yang pertama untuk membagikan pengalaman Anda!</p>
+          <p className="text-xs text-ink-600 font-bold">{t("catalog.noReviews")}</p>
+          <p className="text-[10px] text-ink-600 mt-1">{t("catalog.beFirstReview")}</p>
         </div>
       )}
     </div>

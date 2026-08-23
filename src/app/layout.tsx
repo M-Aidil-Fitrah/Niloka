@@ -1,5 +1,6 @@
 import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -71,20 +72,25 @@ export const viewport: Viewport = {
 import { CartProvider } from "@/context/cart-context";
 import { AuthProvider } from "@/context/auth-context";
 import { CurrencyProvider } from "@/context/currency-context";
+import { LocaleProvider } from "@/context/locale-context";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { FloatingChatbot } from "@/components/chatbot/floating-chatbot";
 import { ToastProvider } from "@/components/ui/toast";
 import { PWARegister } from "@/components/ui/pwa-register";
 import { OfflineBanner } from "@/components/ui/offline-banner";
+import { LOCALE_COOKIE, normalizeLocale } from "@/lib/i18n/config";
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cookieStore = await cookies();
+  const initialLocale = normalizeLocale(cookieStore.get(LOCALE_COOKIE)?.value);
+
   return (
     <html
-      lang="id"
+      lang={initialLocale}
       className={`${plusJakartaSans.variable} ${cormorant.variable} h-full antialiased`}
     >
       <head />
@@ -92,12 +98,14 @@ export default function RootLayout({
         <AuthProvider>
           <CartProvider>
             <CurrencyProvider>
-              <OfflineBanner />
-              {children}
-              <CartDrawer />
-              <FloatingChatbot />
-              <ToastProvider />
-              <PWARegister />
+              <LocaleProvider initialLocale={initialLocale}>
+                <OfflineBanner />
+                {children}
+                <CartDrawer />
+                <FloatingChatbot />
+                <ToastProvider />
+                <PWARegister />
+              </LocaleProvider>
             </CurrencyProvider>
           </CartProvider>
         </AuthProvider>

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PaymentInstruction, PaymentStatus } from "@/lib/contracts";
+import { useLocale } from "@/context/locale-context";
 
 type PaymentCoreModalProps = {
   orderId: string;
@@ -27,16 +28,16 @@ type PaymentCoreModalProps = {
   onConfirm: () => void;
 };
 
-function getStatusLabel(status: PaymentStatus): string {
+function getStatusLabel(status: PaymentStatus, t: (key: string, fallback?: string) => string): string {
   switch (status) {
     case "paid":
-      return "Pembayaran diterima";
+      return t("commerce.paymentReceived");
     case "failed":
-      return "Pembayaran gagal";
+      return t("commerce.paymentFailed");
     case "expired":
-      return "Pembayaran kedaluwarsa";
+      return t("commerce.paymentExpired");
     case "pending":
-      return "Menunggu pembayaran";
+      return t("commerce.waitingPayment");
   }
 }
 
@@ -78,6 +79,8 @@ export function PaymentCoreModal({
   const isFinal = paymentStatus !== "pending";
   const { copied, copy } = useCopyToClipboard();
   const [now, setNow] = useState(() => Date.now());
+  const { locale, t } = useLocale();
+  const dateLocale = locale === "en" ? "en-US" : "id-ID";
 
   useEffect(() => {
     if (!payment.expiresAt) return;
@@ -103,7 +106,7 @@ export function PaymentCoreModal({
             </div>
           </div>
           <button
-            aria-label="Tutup pembayaran"
+            aria-label={t("commerce.closePayment")}
             className="rounded-full p-1.5 text-white-soft/80 transition-colors hover:bg-white-soft/10 hover:text-white-soft"
             onClick={onClose}
             type="button"
@@ -122,10 +125,10 @@ export function PaymentCoreModal({
             </div>
             <div className="text-right">
               <span className="block text-[9px] font-bold uppercase tracking-wider text-ink-600">
-                Total
+                {t("commerce.totalPayment")}
               </span>
               <span className="text-sm font-extrabold text-brand-950">
-                Rp {payment.amount.amount.toLocaleString("id-ID")}
+                Rp {payment.amount.amount.toLocaleString(dateLocale)}
               </span>
             </div>
           </div>
@@ -133,7 +136,7 @@ export function PaymentCoreModal({
           {minutesLeft > 0 && (
             <div className="flex items-center gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-700">
               <Clock className="h-4 w-4 shrink-0" />
-              <span className="font-bold">Sisa waktu: {minutesLeft} menit</span>
+              <span className="font-bold">{t("commerce.timeLeft")}: {minutesLeft} {t("commerce.minutes")}</span>
             </div>
           )}
 
@@ -144,13 +147,13 @@ export function PaymentCoreModal({
                   BCA Virtual Account
                 </span>
                 <p className="text-xs text-ink-600">
-                  Bayar melalui mobile banking, ATM, atau internet banking BCA.
+                  {t("commerce.payWithBca")}
                 </p>
               </div>
               <div className="relative">
                 <div className="rounded-xl border-2 border-dashed border-brand-900/30 bg-white px-5 py-4">
                   <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-500 mb-1">
-                    Nomor Virtual Account
+                    {t("commerce.vaNumber")}
                   </span>
                   <span className="block text-2xl font-extrabold tracking-widest text-brand-950 font-mono">
                     {payment.vaNumber}
@@ -159,7 +162,7 @@ export function PaymentCoreModal({
                 <button
                   onClick={() => copy(payment.vaNumber)}
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded-xl border border-line bg-white p-2.5 hover:bg-cream-100 transition-colors cursor-pointer"
-                  aria-label="Salin nomor VA"
+                  aria-label={t("commerce.copyVa")}
                   type="button"
                 >
                   {copied ? (
@@ -171,14 +174,14 @@ export function PaymentCoreModal({
               </div>
               <div className="rounded-xl border border-line bg-white p-4 text-left text-xs space-y-2">
                 <p className="font-bold text-brand-950 text-[10px] uppercase tracking-wider">
-                  Cara Pembayaran:
+                  {t("commerce.paymentInstructions")}
                 </p>
                 <ol className="list-decimal list-inside space-y-1 text-ink-700">
-                  <li>Buka mobile banking BCA / ATM / internet banking BCA.</li>
-                  <li>Pilih menu &quot;Transfer&quot; → &quot;Virtual Account&quot;.</li>
-                  <li>Masukkan nomor Virtual Account di atas.</li>
-                  <li>Konfirmasi nominal pembayaran dan ikuti instruksi.</li>
-                  <li>Setelah transfer berhasil, status akan diperbarui otomatis.</li>
+                  <li>{t("commerce.instructionOpenBca")}</li>
+                  <li>{t("commerce.instructionTransferVa")}</li>
+                  <li>{t("commerce.instructionEnterVa")}</li>
+                  <li>{t("commerce.instructionConfirmAmount")}</li>
+                  <li>{t("commerce.instructionAutoUpdate")}</li>
                 </ol>
               </div>
             </div>
@@ -191,7 +194,7 @@ export function PaymentCoreModal({
                   GoPay
                 </span>
                 <p className="text-xs text-ink-600">
-                  Bayar melalui aplikasi Gojek menggunakan GoPay.
+                  {t("commerce.payWithGopay")}
                 </p>
               </div>
 
@@ -208,7 +211,7 @@ export function PaymentCoreModal({
                     />
                   </div>
                   <p className="text-[10px] font-bold text-ink-600">
-                    Scan QR Code di atas menggunakan aplikasi Gojek
+                    {t("commerce.scanGopayQr")}
                   </p>
                 </div>
               )}
@@ -221,13 +224,13 @@ export function PaymentCoreModal({
                   className="inline-flex h-10 items-center justify-center gap-2 rounded-2xl bg-brand-950 px-5 text-xs font-bold text-white-soft hover:bg-brand-900 transition-colors"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
-                  Buka Gojek
+                  {t("commerce.openGojek")}
                 </a>
               )}
 
               {!payment.qrUrl && !payment.deeplinkUrl && (
                 <div className="rounded-xl border border-line bg-white p-4 text-xs text-ink-600">
-                  Instruksi pembayaran GoPay sedang diproses. Silakan cek status secara berkala.
+                  {t("commerce.gopayProcessing")}
                 </div>
               )}
             </div>
@@ -241,12 +244,12 @@ export function PaymentCoreModal({
             >
               {isConfirming ? (
                 <>
-                  <RefreshCw className="mr-1.5 h-4 w-4 animate-spin" /> Mengonfirmasi...
+                  <RefreshCw className="mr-1.5 h-4 w-4 animate-spin" /> {t("commerce.confirming")}
                 </>
               ) : (
                 <>
                   <CheckCircle2 className="mr-1.5 h-4 w-4" />
-                  Saya sudah bayar (konfirmasi manual)
+                  {t("commerce.manualConfirmPaid")}
                 </>
               )}
             </Button>
@@ -256,9 +259,9 @@ export function PaymentCoreModal({
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 shrink-0" />
               <div>
-                <span className="block font-extrabold">{getStatusLabel(paymentStatus)}</span>
+                <span className="block font-extrabold">{getStatusLabel(paymentStatus, t)}</span>
                 <span className="text-[10px] font-semibold opacity-80">
-                  Polling status otomatis setiap beberapa detik.
+                  {t("commerce.autoPolling")}
                 </span>
               </div>
             </div>
@@ -269,7 +272,7 @@ export function PaymentCoreModal({
               type="button"
             >
               <RefreshCw className={`mr-1 h-3.5 w-3.5 ${isChecking ? "animate-spin" : ""}`} />
-              Cek
+              {t("commerce.check")}
             </Button>
           </div>
 
@@ -282,7 +285,7 @@ export function PaymentCoreModal({
         </div>
 
         <div className="border-t border-line bg-cream-50 p-3.5 text-center text-[10px] font-semibold text-ink-600">
-          Transaksi diproses melalui Midtrans Core API. Data pembayaran aman di server.
+          {t("commerce.paymentSecurityNote")}
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 import { Upload, Check, X } from "lucide-react";
+import { useLocale } from "@/context/locale-context";
 
 interface StepDocumentsProps {
   ktpFileName: string;
@@ -16,6 +17,7 @@ export function StepDocuments({
   setNibFileName,
   errors
 }: StepDocumentsProps) {
+  const { t } = useLocale();
   const ktpRef = useRef<HTMLInputElement>(null);
   const nibRef = useRef<HTMLInputElement>(null);
 
@@ -38,14 +40,14 @@ export function StepDocuments({
       <input ref={nibRef} type="file" accept="image/jpeg,image/png,application/pdf" hidden />
 
       <div>
-        <h3 className="text-lg font-extrabold text-brand-950 font-accent">Unggah Dokumen Legalitas</h3>
-        <p className="text-xs text-ink-600 font-semibold">Unggah dokumen pelengkap untuk validasi identitas.</p>
+        <h3 className="text-lg font-extrabold text-brand-950 font-accent">{t("applySeller.uploadLegalTitle")}</h3>
+        <p className="text-xs text-ink-600 font-semibold">{t("applySeller.uploadLegalBody")}</p>
       </div>
 
       {/* KTP */}
       <div>
         <span className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-          Foto KTP Asli (Wajib)
+          {t("applySeller.ktpPhoto")}
         </span>
         {ktpFileName ? (
           <div className="flex items-center justify-between p-3 rounded-2xl bg-cream-50 border border-line/45 text-xs">
@@ -69,8 +71,8 @@ export function StepDocuments({
             }`}
           >
             <Upload className="h-6 w-6 text-ink-600 mx-auto mb-2" />
-            <p className="text-xs font-bold text-brand-950">Klik untuk unggah Foto KTP</p>
-            <p className="text-[9px] text-ink-600/65 font-semibold mt-1">Mendukung format JPG, PNG maksimal 5MB</p>
+            <p className="text-xs font-bold text-brand-950">{t("applySeller.uploadKtp")}</p>
+            <p className="text-[9px] text-ink-600/65 font-semibold mt-1">{t("applySeller.ktpFormat")}</p>
           </div>
         )}
         {errors.ktp && (
@@ -81,7 +83,7 @@ export function StepDocuments({
       {/* NIB / Surat Keterangan */}
       <div>
         <span className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-          Foto NIB / Surat Izin Usaha (Opsional)
+          {t("applySeller.nibPhoto")}
         </span>
         {nibFileName ? (
           <div className="flex items-center justify-between p-3 rounded-2xl bg-cream-50 border border-line/45 text-xs">
@@ -103,8 +105,8 @@ export function StepDocuments({
             className="border-2 border-dashed border-line/50 rounded-2xl p-6 text-center cursor-pointer hover:bg-cream-50/30 transition-all"
           >
             <Upload className="h-6 w-6 text-ink-600 mx-auto mb-2" />
-            <p className="text-xs font-bold text-brand-950">Klik untuk unggah Dokumen NIB</p>
-            <p className="text-[9px] text-ink-600/65 font-semibold mt-1">Format PDF, JPG, PNG maksimal 10MB</p>
+            <p className="text-xs font-bold text-brand-950">{t("applySeller.uploadNib")}</p>
+            <p className="text-[9px] text-ink-600/65 font-semibold mt-1">{t("applySeller.nibFormat")}</p>
           </div>
         )}
       </div>

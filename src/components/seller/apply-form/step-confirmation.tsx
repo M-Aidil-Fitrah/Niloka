@@ -1,4 +1,5 @@
 import React from "react";
+import { useLocale } from "@/context/locale-context";
 
 interface StepConfirmationProps {
   name: string;
@@ -27,19 +28,20 @@ export function StepConfirmation({
   agreeTerms,
   setAgreeTerms
 }: StepConfirmationProps) {
+  const { t } = useLocale();
   return (
     <div className="space-y-4 animate-fade-in">
       <div>
-        <h3 className="text-lg font-extrabold text-brand-950 font-accent">Tinjau & Kirim Pengajuan</h3>
-        <p className="text-xs text-ink-600 font-semibold">Tinjau ulang informasi bisnis Anda sebelum proses pengiriman.</p>
+        <h3 className="text-lg font-extrabold text-brand-950 font-accent">{t("applySeller.reviewSubmit")}</h3>
+        <p className="text-xs text-ink-600 font-semibold">{t("applySeller.reviewBody")}</p>
       </div>
 
       {/* Ringkasan Data */}
       <div className="bg-cream-50 rounded-2xl p-4 border border-line/35 space-y-3.5 text-xs text-ink-600 font-semibold">
         <div className="pb-2 border-b border-line/25">
-          <span className="block text-[10px] font-extrabold text-gold-700 uppercase tracking-widest mb-1">PROFIL PRIBADI</span>
+          <span className="block text-[10px] font-extrabold text-gold-700 uppercase tracking-widest mb-1">{t("applySeller.personalProfile")}</span>
           <div className="grid grid-cols-2 gap-y-1 text-[11px]">
-            <span>Nama Pemohon:</span>
+            <span>{t("applySeller.applicantName")}</span>
             <span className="text-brand-950 font-bold text-right">{name}</span>
             <span>WhatsApp:</span>
             <span className="text-brand-950 font-bold text-right">{phone}</span>
@@ -49,13 +51,13 @@ export function StepConfirmation({
         </div>
 
         <div>
-          <span className="block text-[10px] font-extrabold text-gold-700 uppercase tracking-widest mb-1">PROFIL BISNIS</span>
+          <span className="block text-[10px] font-extrabold text-gold-700 uppercase tracking-widest mb-1">{t("applySeller.businessProfile")}</span>
           <div className="grid grid-cols-2 gap-y-1 text-[11px]">
-            <span>Nama Toko:</span>
+            <span>{t("applySeller.shopName")}</span>
             <span className="text-brand-950 font-bold text-right">{shopName}</span>
-            <span>Tipe Usaha:</span>
+            <span>{t("applySeller.businessType")}</span>
             <span className="text-brand-950 font-bold text-right uppercase">{businessType}</span>
-            <span>Alamat Usaha:</span>
+            <span>{t("applySeller.businessAddress")}</span>
             <span className="text-brand-950 font-bold text-right truncate pl-4">
               {detailAddress}, Kec. {district}, {city}, {province}
             </span>
@@ -74,7 +76,7 @@ export function StepConfirmation({
             className="mt-1 h-3.5 w-3.5 text-brand-900 border-line/65 rounded focus:ring-brand-700 accent-brand-900 cursor-pointer"
           />
           <span className="text-[10px] text-ink-600 font-semibold leading-relaxed">
-            Saya menyatakan bahwa semua data yang diisi adalah benar dan foto dokumen legalitas yang saya unggah adalah milik usaha saya pribadi secara sah.
+            {t("applySeller.termsStatement")}
           </span>
         </label>
       </div>

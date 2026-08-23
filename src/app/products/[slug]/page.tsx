@@ -13,6 +13,8 @@ import { ProductInfo } from "@/components/catalog/product-info";
 import { PassportSummary } from "@/components/catalog/passport-summary";
 import { ProductReviews } from "@/components/catalog/product-reviews";
 import { ChevronLeftIcon } from "@/components/ui/icons";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/dictionaries";
 
 export const dynamic = "force-dynamic";
 
@@ -22,11 +24,12 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const locale = await getRequestLocale();
   const product = await getProductBySlugDto(slug);
 
   if (!product) {
     return {
-      title: "Produk Tidak Ditemukan - NILOKA",
+      title: translate(locale, "catalog.notFoundTitle"),
     };
   }
 
@@ -38,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params;
+  const locale = await getRequestLocale();
   const product = await getProductBySlugDto(slug);
 
   if (!product) {
@@ -64,7 +68,7 @@ export default async function ProductDetailPage({ params }: Props) {
           className="inline-flex items-center gap-2 text-sm font-semibold text-brand-900 transition-colors hover:text-brand-700"
         >
           <ChevronLeftIcon className="h-4 w-4" />
-          Kembali ke Katalog
+          {translate(locale, "catalog.backToCatalogShort")}
         </Link>
       </div>
 
@@ -89,7 +93,7 @@ export default async function ProductDetailPage({ params }: Props) {
             <PassportSummary passport={passport} />
           ) : (
             <div className="rounded-[28px] border border-line bg-white-soft p-6 sm:p-8 text-center text-ink-600">
-              Nilam Passport tidak tersedia untuk produk ini.
+              {translate(locale, "catalog.passportUnavailable")}
             </div>
           )}
         </div>

@@ -1,14 +1,19 @@
 import { HubShell } from "@/components/community/hub-shell";
 import { getCommunityPostsDto } from "@/lib/dal/community-dal";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/dictionaries";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Nilam Hub - Komunitas & Forum Penjual, Petani & Konsumen - NILOKA",
-  description:
-    "Diskusikan budidaya tanaman nilam, bagikan panen dan produk, tulis ulasan pengalaman, cari tahu info harga ampas nilam di Nilam Hub.",
-};
+export async function generateMetadata() {
+  const locale = await getRequestLocale();
+
+  return {
+    title: translate(locale, "hub.metadataTitle"),
+    description: translate(locale, "hub.metadataDescription"),
+  };
+}
 
 type NilamHubPageProps = {
   searchParams: Promise<{

@@ -14,6 +14,7 @@ import {
   Reply,
   Sparkles,
   Trash2,
+  X,
 } from "lucide-react";
 import type { CommunityPostDto } from "@/lib/dal/community-dal";
 import {
@@ -21,6 +22,8 @@ import {
   deletePostAction,
   likePostAction,
 } from "@/lib/actions/community-actions";
+import { TranslateText } from "@/components/community/translate-text";
+import { useLocale } from "@/context/locale-context";
 
 type CurrentUser = {
   id: string;
@@ -36,16 +39,17 @@ type PostDetailProps = {
 };
 
 const CATEGORIES = [
-  { value: "all", label: "Semua Kategori" },
-  { value: "BUDIDAYA", label: "Diskusi Budidaya" },
-  { value: "PANEN", label: "Bagikan Panen/Produk" },
-  { value: "REVIEW", label: "Review & Pengalaman" },
-  { value: "PASAR", label: "Tanya Harga & Pasar" },
-  { value: "UMUM", label: "Umum" },
+  { value: "all", labelKey: "hub.categories.all" },
+  { value: "BUDIDAYA", labelKey: "hub.categories.cultivation" },
+  { value: "PANEN", labelKey: "hub.categories.harvest" },
+  { value: "REVIEW", labelKey: "hub.categories.review" },
+  { value: "PASAR", labelKey: "hub.categories.market" },
+  { value: "UMUM", labelKey: "hub.categories.general" },
 ] as const;
 
-function getCategoryLabel(cat: string) {
-  return CATEGORIES.find((c) => c.value === cat)?.label || cat;
+function getCategoryLabel(cat: string, t: (key: string, fallback?: string) => string) {
+  const category = CATEGORIES.find((c) => c.value === cat);
+  return category ? t(category.labelKey) : cat;
 }
 
 function getCategoryBadgeClass(cat: string) {
@@ -69,26 +73,28 @@ function AuthorBadges({
   role,
   sellerVerified,
   isFarmer,
+  t,
 }: {
   role: string;
   sellerVerified: boolean;
   isFarmer: boolean;
+  t: (key: string, fallback?: string) => string;
 }) {
   return (
     <>
       {role === "admin" && (
         <span className="rounded bg-red-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-red-700">
-          Admin
+          {t("hub.admin")}
         </span>
       )}
       {sellerVerified && (
         <span className="rounded bg-brand-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-brand-800">
-          Seller
+          {t("hub.seller")}
         </span>
       )}
       {isFarmer && (
         <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-emerald-800">
-          Petani
+          {t("hub.farmer")}
         </span>
       )}
     </>
@@ -97,6 +103,8 @@ function AuthorBadges({
 
 export function PostDetail({ post, currentUser }: PostDetailProps) {
   const router = useRouter();
+  const { locale, t } = useLocale();
+  const dateLocale = locale === "en" ? "en-US" : "id-ID";
   const [commentText, setCommentText] = useState("");
   const [replyText, setReplyText] = useState<Record<string, string>>({});
   const [replyToCommentId, setReplyToCommentId] = useState<string | null>(null);
@@ -168,7 +176,7 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
   };
 
   const handleDelete = async () => {
-    if (!confirm("Apakah Anda yakin ingin menghapus postingan ini secara permanen?")) return;
+    if (!confirm(t("hub.deleteConfirm"))) return;
 
     const res = await deletePostAction(post.id);
     if (res.ok) {
@@ -181,21 +189,21 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-3 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <div className="mb-6">
+      <div className="mb-6 hidden sm:block">
         <Link
           href="/nilam-hub"
           className="inline-flex items-center gap-2 rounded-full border border-line bg-white-soft px-4 py-2 text-xs font-bold text-brand-950 shadow-sm transition-all hover:border-brand-700 hover:text-brand-800"
         >
           <ArrowLeft className="h-4 w-4" />
-          Kembali
+          {t("hub.back")}
         </Link>
       </div>
 
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
-        <article className="min-w-0 overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
-          <div className="p-4 sm:p-8">
-            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex min-w-0 items-start gap-3 sm:items-center">
+        <article className="min-w-0 overflow-visible rounded-3xl border border-line bg-white shadow-sm">
+          <div className="sticky top-2 z-20 rounded-t-3xl border-b border-line/45 bg-white/95 p-4 shadow-sm backdrop-blur sm:top-4 sm:p-6 lg:top-32">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-start gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand-200/50 bg-cream-100 text-sm font-bold text-brand-950">
                   {post.author.name.charAt(0)}
                 </div>
@@ -206,11 +214,12 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
                       role={post.author.role}
                       sellerVerified={post.author.sellerVerified}
                       isFarmer={post.author.isFarmer}
+                      t={t}
                     />
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-600">
                     <span>
-                      {new Date(post.createdAt).toLocaleDateString("id-ID", {
+                      {new Date(post.createdAt).toLocaleDateString(dateLocale, {
                         day: "numeric",
                         month: "long",
                         year: "numeric",
@@ -231,31 +240,41 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
                 </div>
               </div>
 
-              {canDelete && (
-                <button
-                  onClick={handleDelete}
-                  className="flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-red-200 px-3 py-2 text-xs font-bold text-red-650 transition-all hover:bg-red-50"
-                >
-                  <Trash2 className="h-4 w-4" />
-                  Hapus
-                </button>
-              )}
+              <Link
+                href="/nilam-hub"
+                aria-label={t("hub.exitDetail")}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line/70 bg-cream-100/75 text-brand-950 shadow-sm transition-all hover:border-brand-700 hover:bg-cream-100 hover:text-brand-800"
+              >
+                <X className="h-5 w-5" />
+              </Link>
             </div>
+          </div>
 
+          <div className="p-4 sm:p-8">
             <span
               className={`inline-block rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider ${getCategoryBadgeClass(
                 post.category
               )}`}
             >
-              {getCategoryLabel(post.category)}
+              {getCategoryLabel(post.category, t)}
             </span>
 
             <h1 className="mt-5 break-words text-2xl font-extrabold leading-tight text-brand-950 sm:text-3xl">
-              {post.title || "Diskusi Komunitas"}
+              {post.title || t("hub.discussionFallback")}
             </h1>
             <p className="mt-5 whitespace-pre-line break-words text-sm leading-7 text-ink-750 sm:text-base">
               {post.content}
             </p>
+            <TranslateText entityType="post" entityId={post.id} sourceText={post.content} />
+            {canDelete && (
+              <button
+                onClick={handleDelete}
+                className="mt-6 inline-flex w-fit items-center gap-1.5 rounded-full border border-red-200 px-3 py-2 text-xs font-bold text-red-650 transition-all hover:bg-red-50"
+              >
+                <Trash2 className="h-4 w-4" />
+                {t("hub.deleteDiscussion")}
+              </button>
+            )}
           </div>
 
           {post.images.length > 0 && (
@@ -264,7 +283,7 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
                 <div key={src} className="relative aspect-video w-full overflow-hidden rounded-2xl bg-cream-200">
                   <Image
                     src={src}
-                    alt={`${post.title || "Lampiran diskusi"} ${index + 1}`}
+                    alt={`${post.title || t("hub.diagnosisAttachment")} ${index + 1}`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 760px"
                     className="object-cover"
@@ -279,19 +298,19 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
               <div className="mb-4 flex items-center gap-2">
                 <Sparkles className="h-4.5 w-4.5 text-brand-700" />
                 <h2 className="text-xs font-extrabold uppercase tracking-wider text-brand-950">
-                  Lampiran AI Diagnosa Kesehatan Tanaman
+                  {t("hub.diagnosisAttachment")}
                 </h2>
               </div>
               <div className="grid gap-4 text-sm sm:grid-cols-2">
                 <div>
                   <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-600">
-                    Diagnosis
+                    {t("hub.diagnosis")}
                   </span>
                   <span className="break-words font-bold text-brand-950">{post.diagnoseResult.diagnosis}</span>
                 </div>
                 <div>
                   <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-600">
-                    Tingkat Keyakinan
+                    {t("hub.confidence")}
                   </span>
                   <span className="font-bold text-brand-900">{post.diagnoseResult.confidence}%</span>
                 </div>
@@ -299,25 +318,25 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
               <div className="mt-4 space-y-3 text-xs leading-relaxed text-ink-750">
                 {post.diagnoseResult.kemungkinanTambahan && (
                   <p>
-                    <span className="font-bold text-brand-950">Kemungkinan Tambahan: </span>
+                    <span className="font-bold text-brand-950">{t("hub.additionalPossibility")}: </span>
                     {post.diagnoseResult.kemungkinanTambahan}
                   </p>
                 )}
                 {post.diagnoseResult.penyebab && (
                   <p>
-                    <span className="font-bold text-brand-950">Penyebab: </span>
+                    <span className="font-bold text-brand-950">{t("hub.cause")}: </span>
                     {post.diagnoseResult.penyebab}
                   </p>
                 )}
                 {post.diagnoseResult.alasan && (
                   <p>
-                    <span className="font-bold text-brand-950">Alasan Visual AI: </span>
+                    <span className="font-bold text-brand-950">{t("hub.aiVisualReason")}: </span>
                     {post.diagnoseResult.alasan}
                   </p>
                 )}
                 {recommendations.length > 0 && (
                   <div>
-                    <span className="font-bold text-brand-950">Rekomendasi Penanganan</span>
+                    <span className="font-bold text-brand-950">{t("hub.recommendations")}</span>
                     <ul className="mt-1 space-y-1">
                       {recommendations.map((step, index) => (
                         <li key={index} className="flex gap-2">
@@ -345,17 +364,17 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
               ) : (
                 <Heart className={`h-4 w-4 ${post.likedByCurrentUser ? "fill-red-600 text-red-600" : ""}`} />
               )}
-              <span>{post.likesCount} Suka</span>
+              <span>{post.likesCount} {t("hub.likes")}</span>
             </button>
             <span className="flex items-center gap-1.5 rounded-full bg-brand-50/50 px-3.5 py-1.5 text-brand-900">
               <MessageSquare className="h-4 w-4" />
-              <span>{post.commentsCount} Komentar</span>
+              <span>{post.commentsCount} {t("hub.comments")}</span>
             </span>
           </div>
 
           <section className="space-y-4 p-4 sm:p-8">
             <h2 className="text-xs font-extrabold uppercase tracking-wider text-ink-600">
-              Komentar Diskusi ({post.comments.length})
+              {t("hub.discussionComments")} ({post.comments.length})
             </h2>
 
             {post.comments.length > 0 ? (
@@ -374,10 +393,11 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
                               role={comment.author.role}
                               sellerVerified={comment.author.sellerVerified}
                               isFarmer={comment.author.isFarmer}
+                              t={t}
                             />
                           </div>
                           <span className="block text-[9px] text-ink-500">
-                            {new Date(comment.createdAt).toLocaleDateString("id-ID", {
+                            {new Date(comment.createdAt).toLocaleDateString(dateLocale, {
                               day: "numeric",
                               month: "short",
                               hour: "2-digit",
@@ -389,6 +409,13 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
                       <p className="whitespace-pre-line break-words pl-0 text-xs leading-relaxed text-ink-750 sm:pl-9">
                         {comment.content}
                       </p>
+                      <div className="pl-0 sm:pl-9">
+                        <TranslateText
+                          entityType="comment"
+                          entityId={comment.id}
+                          sourceText={comment.content}
+                        />
+                      </div>
                       <div className="mt-2 pl-0 sm:pl-9">
                         <button
                           onClick={() =>
@@ -399,7 +426,7 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
                           className="flex items-center gap-1 text-[10px] font-extrabold text-brand-850 hover:text-brand-700"
                         >
                           <Reply className="h-3 w-3" />
-                          Balas
+                          {t("hub.reply")}
                         </button>
                       </div>
                     </div>
@@ -419,10 +446,11 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
                                     role={reply.author.role}
                                     sellerVerified={reply.author.sellerVerified}
                                     isFarmer={reply.author.isFarmer}
+                                    t={t}
                                   />
                                 </div>
                                 <span className="block text-[8px] text-ink-500">
-                                  {new Date(reply.createdAt).toLocaleDateString("id-ID", {
+                                  {new Date(reply.createdAt).toLocaleDateString(dateLocale, {
                                     day: "numeric",
                                     month: "short",
                                     hour: "2-digit",
@@ -434,6 +462,13 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
                             <p className="whitespace-pre-line break-words pl-0 text-xs leading-relaxed text-ink-750 sm:pl-8">
                               {reply.content}
                             </p>
+                            <div className="pl-0 sm:pl-8">
+                              <TranslateText
+                                entityType="comment"
+                                entityId={reply.id}
+                                sourceText={reply.content}
+                              />
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -443,7 +478,7 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
                       <div className="flex flex-col gap-2 pl-0 sm:flex-row sm:pl-6">
                         <input
                           type="text"
-                          placeholder={`Balas ${comment.author.name}...`}
+                          placeholder={`${t("hub.replyPlaceholderPrefix")} ${comment.author.name}...`}
                           value={replyText[comment.id] || ""}
                           onChange={(event) =>
                             setReplyText((prev) => ({ ...prev, [comment.id]: event.target.value }))
@@ -458,7 +493,7 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
                           {interactionLoading[`reply-${comment.id}`] ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
                           ) : (
-                            "Balas"
+                            t("hub.reply")
                           )}
                         </button>
                       </div>
@@ -468,7 +503,7 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
               </div>
             ) : (
               <p className="py-6 text-center text-xs text-ink-600/70">
-                Belum ada komentar. Tulis tanggapan pertama Anda di bawah!
+                {t("hub.noComments")}
               </p>
             )}
 
@@ -476,7 +511,7 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
               <div className="flex flex-col gap-3 border-t border-line/35 pt-4 sm:flex-row">
                 <input
                   type="text"
-                  placeholder="Tulis tanggapan atau saran Anda..."
+                  placeholder={t("hub.commentPlaceholder")}
                   value={commentText}
                   onChange={(event) => setCommentText(event.target.value)}
                   className="min-w-0 flex-1 rounded-full border border-line bg-white px-4 py-3 text-xs font-semibold text-brand-950 outline-none transition-all focus:border-brand-700"
@@ -489,20 +524,20 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
                   {interactionLoading[`comment-${post.id}`] ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    "Kirim"
+                    t("hub.send")
                   )}
                 </button>
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-line bg-cream-50/50 p-4 text-center text-xs text-ink-600">
-                Kamu harus{" "}
+                {t("hub.loginToCommentPrefix")}{" "}
                 <button
                   onClick={() => setIsAuthModalOpen(true)}
                   className="font-bold text-brand-900 hover:underline"
                 >
-                  login
+                  {t("hub.loginToCommentLink")}
                 </button>{" "}
-                terlebih dahulu untuk menulis komentar.
+                {t("hub.loginToCommentSuffix")}
               </div>
             )}
           </section>
@@ -510,18 +545,18 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
 
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-32 lg:self-start">
           <div className="rounded-3xl border border-line bg-white-soft p-5 shadow-sm">
-            <h2 className="text-sm font-extrabold text-brand-950">Info Diskusi</h2>
+            <h2 className="text-sm font-extrabold text-brand-950">{t("hub.discussionInfo")}</h2>
             <dl className="mt-4 space-y-3 text-xs">
               <div className="flex items-center justify-between gap-4">
-                <dt className="font-bold text-ink-600">Kategori</dt>
-                <dd className="text-right font-bold text-brand-950">{getCategoryLabel(post.category)}</dd>
+                <dt className="font-bold text-ink-600">{t("hub.category")}</dt>
+                <dd className="text-right font-bold text-brand-950">{getCategoryLabel(post.category, t)}</dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="font-bold text-ink-600">Suka</dt>
+                <dt className="font-bold text-ink-600">{t("hub.likes")}</dt>
                 <dd className="font-bold text-brand-950">{post.likesCount}</dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="font-bold text-ink-600">Komentar</dt>
+                <dt className="font-bold text-ink-600">{t("hub.comments")}</dt>
                 <dd className="font-bold text-brand-950">{post.commentsCount}</dd>
               </div>
             </dl>
@@ -535,22 +570,22 @@ export function PostDetail({ post, currentUser }: PostDetailProps) {
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-red-150 bg-red-50 text-red-650">
               <AlertCircle className="h-6 w-6" />
             </div>
-            <h2 className="mb-2 text-base font-extrabold text-brand-950">Login Diperlukan</h2>
+            <h2 className="mb-2 text-base font-extrabold text-brand-950">{t("hub.loginRequired")}</h2>
             <p className="mb-6 text-xs leading-relaxed text-ink-700">
-              Anda harus masuk ke akun NILOKA Anda terlebih dahulu sebelum dapat menyukai diskusi atau mengirim komentar.
+              {t("hub.loginRequiredCommentBody")}
             </p>
             <div className="flex flex-col gap-2.5">
               <Link
                 href="/auth/login"
                 className="flex w-full justify-center rounded-full border border-transparent bg-brand-950 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-brand-900"
               >
-                Masuk (Login)
+                {t("hub.signIn")}
               </Link>
               <button
                 onClick={() => setIsAuthModalOpen(false)}
                 className="flex w-full justify-center rounded-full border border-line bg-cream-50 px-4 py-2.5 text-xs font-bold text-brand-950 transition-all hover:bg-cream-100"
               >
-                Kembali
+                {t("hub.back")}
               </button>
             </div>
           </div>

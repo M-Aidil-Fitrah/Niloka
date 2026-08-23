@@ -1,10 +1,16 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/dictionaries";
 
-export const metadata: Metadata = {
-  title: "Admin Panel - NILOKA",
-  description: "Panel moderasi internal untuk validasi seller, produk, Nilam Passport, dan review listing ampas nilam.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+
+  return {
+    title: "Admin Panel - NILOKA",
+    description: translate(locale, "dashboard.adminDescription"),
+  };
+}
 
 type AdminLayoutProps = {
   children: ReactNode;

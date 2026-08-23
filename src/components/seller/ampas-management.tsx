@@ -12,6 +12,7 @@ import {
   deleteAmpasListingAction,
   getSellerAmpasListingsAction,
 } from "@/lib/actions/ampas-actions";
+import { useLocale } from "@/context/locale-context";
 
 type AmpasManagementProps = {
   ampasListings: AmpasListing[];
@@ -19,6 +20,7 @@ type AmpasManagementProps = {
 
 export function AmpasManagement({ ampasListings: initialListings }: AmpasManagementProps) {
   const { user } = useAuth();
+  const { t } = useLocale();
   const [prevInitialListings, setPrevInitialListings] = useState<AmpasListing[]>(initialListings);
   const [listings, setListings] = useState<AmpasListing[]>(initialListings);
 
@@ -43,12 +45,12 @@ export function AmpasManagement({ ampasListings: initialListings }: AmpasManagem
   );
 
   const usageTagOptions: { value: AmpasUsageTag; label: string }[] = [
-    { value: "compost", label: "Kompos Organik" },
-    { value: "briquette", label: "Briket Energi" },
-    { value: "mushroom-media", label: "Media Jamur" },
-    { value: "mulch", label: "Mulsa Pertanian" },
-    { value: "animal-feed", label: "Pakan Ternak" },
-    { value: "industrial-cellulose", label: "Selulosa Industri" },
+    { value: "compost", label: t("publicPages.organicCompost") },
+    { value: "briquette", label: t("publicPages.briquetteMaterial") },
+    { value: "mushroom-media", label: t("publicPages.mushroomMedia") },
+    { value: "mulch", label: t("publicPages.agriculturalMulch") },
+    { value: "animal-feed", label: t("publicPages.animalFeed") },
+    { value: "industrial-cellulose", label: t("publicPages.industrialCellulose") },
   ];
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export function AmpasManagement({ ampasListings: initialListings }: AmpasManagem
 
   const handleOpenAdd = () => {
     if (!currentSellerId) {
-      showToast("Akun ini belum terhubung ke profil seller.", "error");
+      showToast(t("sellerPanel.noSellerProfile"), "error");
       return;
     }
 
@@ -103,13 +105,13 @@ export function AmpasManagement({ ampasListings: initialListings }: AmpasManagem
         if (currentPage > newTotalPages && newTotalPages > 0) {
           setCurrentPage(newTotalPages);
         }
-        showToast("Listing ampas nilam berhasil dihapus.", "success");
+        showToast(t("sellerPanel.listingDeleted"), "success");
       } else {
         showToast(res.message, "error");
       }
     } catch (error) {
       console.error(error);
-      showToast("Terjadi kesalahan saat menghapus listing.", "error");
+      showToast(t("sellerPanel.listingDeleteError"), "error");
     }
   };
 
@@ -131,7 +133,7 @@ export function AmpasManagement({ ampasListings: initialListings }: AmpasManagem
 
   const handleSave = async () => {
     if (!activeListing?.quantityKg || !activeListing?.pricePerKg?.amount) {
-      showToast("Kuantitas dan harga per kg wajib diisi.", "warning");
+      showToast(t("sellerPanel.listingRequired"), "warning");
       return;
     }
 
@@ -142,15 +144,15 @@ export function AmpasManagement({ ampasListings: initialListings }: AmpasManagem
       const stock = activeListing.quantityKg;
 
       if (minQty === undefined || minQty === null || minQty <= 1) {
-        showToast("Minimal pembelian grosir harus lebih dari 1 kg.", "warning");
+        showToast(t("sellerPanel.wholesaleMinWarning"), "warning");
         return;
       }
       if (wholesalePrice === undefined || wholesalePrice === null || wholesalePrice >= normalPrice) {
-        showToast("Harga grosir harus lebih rendah dari harga normal.", "warning");
+        showToast(t("sellerPanel.wholesalePriceWarning"), "warning");
         return;
       }
       if (minQty > stock) {
-        showToast("Minimal pembelian grosir tidak boleh melebihi stok yang tersedia.", "warning");
+        showToast(t("sellerPanel.wholesaleStockWarning"), "warning");
         return;
       }
     }
@@ -167,13 +169,13 @@ export function AmpasManagement({ ampasListings: initialListings }: AmpasManagem
         setListings(data);
         setIsEditing(false);
         setActiveListing(null);
-        showToast("Listing ampas nilam berhasil disimpan!", "success");
+        showToast(t("sellerPanel.listingSaved"), "success");
       } else {
         showToast(res.message, "error");
       }
     } catch (error) {
       console.error(error);
-      showToast("Terjadi kesalahan saat menyimpan listing.", "error");
+      showToast(t("sellerPanel.listingSaveError"), "error");
     }
   };
 
@@ -183,9 +185,9 @@ export function AmpasManagement({ ampasListings: initialListings }: AmpasManagem
       <div className="rounded-2xl border border-amber-250 bg-amber-50/50 p-5 flex items-start gap-3 text-xs">
         <AlertTriangle className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <strong className="font-extrabold text-amber-950">Catatan Regulasi Residue (Ampas Nilam)</strong>
+          <strong className="font-extrabold text-amber-950">{t("sellerPanel.residueNoteTitle")}</strong>
           <p className="text-amber-900/90 leading-relaxed font-medium">
-            Residu atau ampas nilam dikategorikan sebagai bahan daur ulang dalam ekonomi sirkular. Penjual wajib menyertakan deskripsi proses penyulingan, profil fisik, dan sediaan volume secara akurat demi kelancaran transaksi.
+            {t("sellerPanel.residueNoteBody")}
           </p>
         </div>
       </div>
@@ -193,15 +195,15 @@ export function AmpasManagement({ ampasListings: initialListings }: AmpasManagem
       {/* 2. Header Toolbar */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-line/45 pb-6">
         <div>
-          <h3 className="text-base font-extrabold text-brand-950">Kelola Ampas Nilam</h3>
-          <p className="text-xs text-ink-600 mt-1 font-semibold">Publikasikan limbah sulingan nilam untuk industri pupuk, kompos, atau energi briket</p>
+          <h3 className="text-base font-extrabold text-brand-950">{t("sellerPanel.manageAmpas")}</h3>
+          <p className="text-xs text-ink-600 mt-1 font-semibold">{t("sellerPanel.manageAmpasDescription")}</p>
         </div>
         <button
           onClick={handleOpenAdd}
           className="bg-brand-900 hover:bg-brand-850 text-white-soft font-bold text-xs rounded-xl px-5 py-2.5 flex items-center gap-2 shadow-sm transition-all shrink-0 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
-          Tambah Listing Ampas
+          {t("sellerPanel.addAmpasListing")}
         </button>
       </div>
 

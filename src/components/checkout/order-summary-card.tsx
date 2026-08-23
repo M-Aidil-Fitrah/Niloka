@@ -3,6 +3,7 @@ import { Ticket, Trash2, HelpCircle, Lock } from "lucide-react";
 import type { Promo } from "@/lib/contracts";
 import { PriceDisplay } from "@/components/ui/price-display";
 import React from "react";
+import { useLocale } from "@/context/locale-context";
 
 type OrderSummaryCardProps = {
   subtotal: number;
@@ -39,32 +40,35 @@ export function OrderSummaryCard({
   onPayClick,
   onPromoSelect,
 }: OrderSummaryCardProps) {
+  const { locale, t } = useLocale();
+  const dateLocale = locale === "en" ? "en-US" : "id-ID";
+
   return (
     <div className="rounded-[32px] border border-line bg-white-soft p-5 sm:p-6 shadow-sm space-y-5">
-      <h3 className="text-base font-extrabold text-brand-950">Ringkasan Pesanan</h3>
+      <h3 className="text-base font-extrabold text-brand-950">{t("commerce.orderSummary")}</h3>
 
       <div className="space-y-2.5 text-xs pt-1 border-b border-line/60 pb-3">
         <div className="flex justify-between items-center text-ink-600">
-          <span>Subtotal Produk:</span>
+          <span>{t("commerce.subtotalProducts")}:</span>
           <span className="font-semibold text-brand-950">
             <PriceDisplay amount={subtotal} />
           </span>
         </div>
         <div className="flex justify-between items-center text-ink-600">
-          <span>Biaya Platform:</span>
+          <span>{t("commerce.platformFee")}:</span>
           <span className="font-semibold text-brand-950">
             <PriceDisplay amount={platformFee} />
           </span>
         </div>
         <div className="flex justify-between items-center text-ink-600">
-          <span>Ongkos Kirim:</span>
+          <span>{t("commerce.courier")}:</span>
           <span className="font-semibold text-brand-950">
             <PriceDisplay amount={shippingFee} />
           </span>
         </div>
         {discountAmount > 0 && (
           <div className="flex justify-between items-center text-emerald-700 font-bold">
-            <span>Diskon Promo:</span>
+            <span>{t("commerce.promoDiscount")}:</span>
             <span className="flex items-center">
               -<PriceDisplay amount={discountAmount} showTooltip={false} />
             </span>
@@ -76,7 +80,7 @@ export function OrderSummaryCard({
       <div className="space-y-2 text-xs">
         <span className="text-[10px] font-bold uppercase tracking-wider text-ink-600 block flex items-center gap-1">
           <Ticket className="h-3.5 w-3.5" />
-          Voucher Toko / Kode Promo
+          {t("commerce.voucherCode")}
         </span>
         
         {appliedPromo ? (
@@ -91,7 +95,7 @@ export function OrderSummaryCard({
               className="text-xs font-bold text-red-650 hover:text-red-500 px-2 py-1 transition-colors flex items-center gap-1 cursor-pointer"
             >
               <Trash2 className="h-3 w-3" />
-              Hapus
+              {t("commerce.remove")}
             </button>
           </div>
         ) : (
@@ -109,7 +113,7 @@ export function OrderSummaryCard({
                 type="button"
                 className="h-9 px-4 rounded-xl bg-brand-900 hover:bg-brand-850 text-white-soft text-xs font-bold cursor-pointer"
               >
-                Pakai
+                {t("commerce.apply")}
               </button>
             </div>
             
@@ -119,7 +123,7 @@ export function OrderSummaryCard({
 
             {/* Suggestions List */}
             <div className="bg-cream-50/30 border border-line/50 rounded-xl p-3 space-y-2">
-              <span className="text-[9px] font-bold text-ink-600 uppercase tracking-wider block">Pilih Kupon Toko:</span>
+              <span className="text-[9px] font-bold text-ink-600 uppercase tracking-wider block">{t("commerce.chooseCoupon")}</span>
               <div className="space-y-1.5">
                 {availablePromos.map((promo) => {
                   let benefit: React.ReactNode = "";
@@ -132,7 +136,7 @@ export function OrderSummaryCard({
                       </span>
                     );
                   } else if (promo.type === "free-shipping") {
-                    benefit = "Free Ongkir";
+                    benefit = t("commerce.freeShipping");
                   }
                   return (
                     <button
@@ -146,7 +150,7 @@ export function OrderSummaryCard({
                           {promo.code}
                         </span>
                         <span className="text-[8.5px] text-ink-600 leading-tight flex items-center gap-0.5">
-                          Min. Belanja <PriceDisplay amount={promo.minSubtotal.amount} showTooltip={false} />
+                          {t("commerce.minSpend")} <PriceDisplay amount={promo.minSubtotal.amount} showTooltip={false} />
                         </span>
                       </div>
                       <span className="text-[9px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-100 px-1.5 py-0.5 rounded shrink-0 flex items-center justify-center">
@@ -164,7 +168,7 @@ export function OrderSummaryCard({
       <hr className="border-line/60" />
 
       <div className="flex justify-between items-center">
-        <span className="font-bold text-brand-950">Total Pembayaran:</span>
+        <span className="font-bold text-brand-950">{t("commerce.totalPayment")}:</span>
         <span className="text-base font-extrabold text-brand-950">
           <PriceDisplay amount={grandTotal} />
         </span>
@@ -175,14 +179,14 @@ export function OrderSummaryCard({
         <div className="flex gap-1.5 items-start">
           <HelpCircle className="h-4 w-4 text-brand-700 shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold text-brand-950">Pemberitahuan Transaksi Internasional:</p>
+            <p className="font-bold text-brand-950">{t("commerce.internationalNotice")}</p>
             <p className="mt-0.5">
-              Niloka menampilkan estimasi harga dalam mata uang pilihan Anda. Namun, demi mematuhi ketentuan gerbang pembayaran, tagihan akhir Anda akan didebit dalam <span className="font-extrabold text-brand-900">Rupiah (IDR)</span> senilai <span className="font-extrabold text-brand-950">
-                {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(grandTotal)}
+              {t("commerce.internationalNoticeBody")} <span className="font-extrabold text-brand-950">
+                {new Intl.NumberFormat(dateLocale, { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(grandTotal)}
               </span>.
             </p>
             <p className="mt-1">
-              Konversi mata uang yang sebenarnya akan ditentukan oleh bank penerbit kartu kredit atau debit Anda.
+              {t("commerce.conversionNotice")}
             </p>
           </div>
         </div>
@@ -198,13 +202,13 @@ export function OrderSummaryCard({
         }`}
       >
         <Lock className="h-3.5 w-3.5" />
-        {isFormValid ? "Bayar Sekarang (Midtrans)" : "Lengkapi Alamat Pengiriman"}
+        {isFormValid ? `${t("commerce.payNow")} (Midtrans)` : t("commerce.completeShipping")}
       </Button>
 
       {!isFormValid && (
         <p className="text-[10px] text-ink-600 text-center mt-2 leading-relaxed flex items-center gap-1 justify-center">
           <HelpCircle className="h-3 w-3 shrink-0" />
-          <span>Isi semua bidang wajib (*) untuk melanjutkan.</span>
+          <span>{t("commerce.requiredFieldsHint")}</span>
         </p>
       )}
     </div>

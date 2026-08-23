@@ -8,6 +8,7 @@ import { ShieldCheck, Award, Info, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { Product, NilamPassport, ProductForm } from "@/lib/contracts";
+import { useLocale } from "@/context/locale-context";
 
 type PassportShellProps = {
   products: Product[];
@@ -28,6 +29,7 @@ const origins = ["Semua", "Aceh Jaya", "Aceh Selatan", "Gayo Lues"];
 const forms: ("Semua" | ProductForm)[] = ["Semua", "essential-oil", "roll-on", "soap", "diffuser", "perfume", "body-oil"];
 
 export function PassportShell({ products, passports }: PassportShellProps) {
+  const { t, dateLocale } = useLocale();
   const [activeTab, setActiveTab] = useState<"browse" | "verify">("browse");
   const [search, setSearch] = useState("");
   const [selectedOrigin, setSelectedOrigin] = useState("Semua");
@@ -84,9 +86,9 @@ export function PassportShell({ products, passports }: PassportShellProps) {
         <div className="flex gap-3">
           <ShieldCheck className="h-5 w-5 text-gold-600 shrink-0 mt-0.5" />
           <div>
-            <h4 className="text-sm font-bold text-brand-950">Inisiatif Transparansi Rantai Pasok</h4>
+            <h4 className="text-sm font-bold text-brand-950">{t("publicPages.passportTransparencyTitle")}</h4>
             <p className="mt-1 text-xs leading-relaxed text-ink-700">
-              Nilam Passport merupakan fitur transparansi produk pada platform NILOKA. Informasi produk diisi oleh penjual saat membuat atau melengkapi data produk, dan ditinjau oleh administrator sebelum dipublikasikan. Fitur ini bertujuan membantu konsumen memahami asal-usul serta karakteristik produk guna meningkatkan transparansi dan kepercayaan.
+              {t("publicPages.passportTransparencyBody")}
             </p>
           </div>
         </div>
@@ -102,7 +104,7 @@ export function PassportShell({ products, passports }: PassportShellProps) {
               : "border-transparent text-ink-600 hover:text-brand-950"
           }`}
         >
-          Jelajahi Registry Paspor
+          {t("publicPages.browsePassportRegistry")}
         </button>
         <button
           onClick={() => setActiveTab("verify")}
@@ -112,7 +114,7 @@ export function PassportShell({ products, passports }: PassportShellProps) {
               : "border-transparent text-ink-600 hover:text-brand-950"
           }`}
         >
-          Verifikasi Kode Batch
+          {t("publicPages.verifyBatchCode")}
         </button>
       </div>
 
@@ -151,10 +153,10 @@ export function PassportShell({ products, passports }: PassportShellProps) {
           <div className="rounded-[28px] border border-line bg-white-soft p-6 sm:p-8 max-w-2xl mx-auto shadow-sm">
             <h3 className="text-xl font-bold text-brand-950 flex items-center gap-2">
               <FileText className="h-5 w-5 text-brand-900" />
-              Masukkan Kode Transparansi
+              {t("publicPages.enterTransparencyCode")}
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-ink-600">
-              Setiap produk yang dilengkapi Nilam Passport memiliki kode batch unik pada kemasan fisiknya. Masukkan kode tersebut di bawah untuk mengakses laporan transparansi.
+              {t("publicPages.transparencyCodeHint")}
             </p>
 
             <form
@@ -168,20 +170,20 @@ export function PassportShell({ products, passports }: PassportShellProps) {
                 <input
                   type="text"
                   className="w-full bg-transparent text-sm font-semibold uppercase tracking-wider outline-none placeholder:text-ink-600/70 text-brand-950"
-                  placeholder="Contoh: NLK-GAYO-E001"
+                  placeholder={t("publicPages.batchCodeExample")}
                   value={batchCodeInput}
                   onChange={(e) => setBatchCodeInput(e.target.value)}
                 />
               </label>
               <Button type="submit" className="h-11 px-6 rounded-2xl bg-brand-900 hover:bg-brand-800 text-white-soft text-xs font-bold cursor-pointer transition-all">
-                Verifikasi Batch
+                {t("publicPages.verifyBatchCode")}
               </Button>
             </form>
 
             {/* List of active batches to try */}
             <div className="mt-5 pt-4 border-t border-line/50">
               <span className="text-[10px] font-bold uppercase tracking-wider text-ink-600 block mb-2">
-                Daftar Kode Batch Tersedia (Untuk Demo):
+                {t("publicPages.availableBatchCodes")}
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {itemsWithBatch.slice(0, 5).map((item) => (
@@ -220,10 +222,10 @@ export function PassportShell({ products, passports }: PassportShellProps) {
                       </div>
                       <div>
                         <span className="text-[10px] font-bold uppercase tracking-wider text-gold-600">
-                          Laporan Transparansi
+                          {t("publicPages.transparencyReport")}
                         </span>
                         <h4 className="text-lg font-bold text-brand-950 font-serif-accent italic">
-                          Laporan Nilam Passport
+                          {t("publicPages.nilamPassportReport")}
                         </h4>
                       </div>
                     </div>
@@ -237,7 +239,7 @@ export function PassportShell({ products, passports }: PassportShellProps) {
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-600">
-                          Nama Produk
+                          {t("publicPages.productName")}
                         </span>
                         <span className="text-sm font-semibold text-brand-950 block">
                           {verifiedResult.product.name}
@@ -245,7 +247,7 @@ export function PassportShell({ products, passports }: PassportShellProps) {
                       </div>
                       <div>
                         <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-600">
-                          Jenis Produk
+                          {t("publicPages.productType")}
                         </span>
                         <span className="text-sm font-semibold text-brand-950 block">
                           {formLabels[verifiedResult.passport.productKind] ?? verifiedResult.passport.productKind}
@@ -256,7 +258,7 @@ export function PassportShell({ products, passports }: PassportShellProps) {
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-600">
-                          Asal Bahan Baku
+                          {t("publicPages.rawMaterialOrigin")}
                         </span>
                         <span className="text-sm font-semibold text-brand-950 block">
                           {verifiedResult.passport.origin}
@@ -264,10 +266,10 @@ export function PassportShell({ products, passports }: PassportShellProps) {
                       </div>
                       <div>
                         <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-600">
-                          Tanggal Cek Validitas
+                          {t("publicPages.validityCheckDate")}
                         </span>
                         <span className="text-sm font-semibold text-brand-950 block">
-                          {new Date(verifiedResult.passport.validatedAt).toLocaleDateString("id-ID", {
+                          {new Date(verifiedResult.passport.validatedAt).toLocaleDateString(dateLocale, {
                             day: "numeric",
                             month: "long",
                             year: "numeric",
@@ -278,7 +280,7 @@ export function PassportShell({ products, passports }: PassportShellProps) {
 
                     <div>
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-600">
-                        Profil Senyawa / Aroma
+                        {t("publicPages.aromaProfile")}
                       </span>
                       <div className="mt-1 flex flex-wrap gap-1">
                         {verifiedResult.passport.aromaProfile.map((aroma) => (
@@ -291,7 +293,7 @@ export function PassportShell({ products, passports }: PassportShellProps) {
 
                     <div>
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-600">
-                        Catatan Penggunaan
+                        {t("publicPages.usageNotes")}
                       </span>
                       <p className="text-xs leading-relaxed text-ink-800 mt-0.5">
                         {verifiedResult.passport.usage}
@@ -300,7 +302,7 @@ export function PassportShell({ products, passports }: PassportShellProps) {
 
                     <div className="rounded-xl bg-cream-50 p-4 border border-line/50">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-900">
-                        Catatan Keamanan Curation
+                        {t("publicPages.safetyNotes")}
                       </span>
                       <p className="text-xs leading-relaxed text-ink-700 mt-1">
                         {verifiedResult.passport.safetyNotes}
@@ -312,7 +314,7 @@ export function PassportShell({ products, passports }: PassportShellProps) {
                   <div className="mt-6 pt-5 border-t border-line/80 flex justify-between items-end">
                     <div>
                       <span className="block text-[9px] font-bold uppercase tracking-wider text-ink-600">
-                        Validator Penilai
+                        {t("publicPages.validator")}
                       </span>
                       <span className="text-xs font-bold text-brand-950">
                         {verifiedResult.passport.validatedBy}
@@ -320,7 +322,7 @@ export function PassportShell({ products, passports }: PassportShellProps) {
                     </div>
                     <Link href={`/products/${verifiedResult.product.slug}`}>
                       <Button className="rounded-xl bg-brand-900 hover:bg-brand-800 text-white-soft text-xs py-2 px-4 h-9 font-bold transition-all cursor-pointer">
-                        Lihat Produk
+                        {t("publicPages.viewProduct")}
                       </Button>
                     </Link>
                   </div>
@@ -330,8 +332,8 @@ export function PassportShell({ products, passports }: PassportShellProps) {
                   <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-red-100 text-red-650 mb-3">
                     <Info className="h-5 w-5" />
                   </div>
-                  <p className="font-bold text-brand-950">Kode batch tidak ditemukan</p>
-                  <p className="mt-1 text-xs text-ink-600">Pastikan kode yang dimasukkan tepat (perhatikan ejaan dan tanda minus).</p>
+                  <p className="font-bold text-brand-950">{t("publicPages.batchNotFound")}</p>
+                  <p className="mt-1 text-xs text-ink-600">{t("publicPages.batchNotFoundHint")}</p>
                 </div>
               )}
             </div>
@@ -341,4 +343,3 @@ export function PassportShell({ products, passports }: PassportShellProps) {
     </div>
   );
 }
-

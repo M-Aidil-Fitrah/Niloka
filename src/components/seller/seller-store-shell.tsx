@@ -22,15 +22,9 @@ import { Pagination } from "@/components/ui/pagination";
 import { formatRupiah } from "@/lib/formatters";
 import { cn } from "@/lib/styles";
 import { ChevronLeftIcon } from "@/components/ui/icons";
+import { useLocale } from "@/context/locale-context";
 
 type SortOption = "featured" | "price-asc" | "price-desc" | "newest";
-
-const sortLabels: Record<SortOption, string> = {
-  featured: "Terlaris",
-  "price-asc": "Harga Terendah",
-  "price-desc": "Harga Tertinggi",
-  newest: "Terbaru",
-};
 
 type SellerStoreShellProps = {
   seller: Seller;
@@ -48,12 +42,19 @@ export function SellerStoreShell({
   categories = [],
 }: SellerStoreShellProps) {
   const router = useRouter();
+  const { t } = useLocale();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [sort, setSort] = useState<SortOption>("featured");
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const sortLabels: Record<SortOption, string> = {
+    featured: t("sellerPanel.sortFeatured"),
+    "price-asc": t("sellerPanel.sortPriceAsc"),
+    "price-desc": t("sellerPanel.sortPriceDesc"),
+    newest: t("sellerPanel.sortNewest"),
+  };
 
   // Extract categories that are present in the seller's products
   const sellerCategories = useMemo(() => {
@@ -300,7 +301,7 @@ export function SellerStoreShell({
               <Search className="absolute left-3 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-ink-600/70" />
               <input
                 type="text"
-                placeholder="Cari produk di toko ini..."
+                placeholder={t("sellerPanel.searchStoreProducts")}
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -317,7 +318,7 @@ export function SellerStoreShell({
                 className="flex w-full sm:w-48 items-center justify-between rounded-2xl border border-line bg-white-soft px-4 py-2.5 text-sm font-semibold text-brand-950 hover:border-brand-700/60 transition-all cursor-pointer shadow-sm"
               >
                 <span className="truncate">
-                  Urutkan: {sortLabels[sort]}
+                  {t("sellerPanel.sortBy")} {sortLabels[sort]}
                 </span>
                 <ChevronDown className="h-4 w-4 shrink-0 text-ink-600 ml-2" />
               </button>

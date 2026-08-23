@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Scale, Compass, Calendar, Truck, Edit3, Trash2 } from "lucide-react";
 import type { AmpasListing } from "@/lib/contracts";
 import { formatRupiah } from "@/lib/formatters";
+import { useLocale } from "@/context/locale-context";
 
 type AmpasTableProps = {
   listings: AmpasListing[];
@@ -28,6 +29,7 @@ export function AmpasTable({
   onOpenEdit,
   onDelete,
 }: AmpasTableProps) {
+  const { t } = useLocale();
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       <div className="grid gap-6 md:grid-cols-2">
@@ -56,7 +58,7 @@ export function AmpasTable({
                       ? "bg-amber-50 text-amber-800 border-amber-250"
                       : "bg-blue-50 text-blue-800 border-blue-200"
                   }`}>
-                    {listing.condition === "dry" ? "Kering" : "Basah"}
+                    {listing.condition === "dry" ? t("publicPages.dry") : t("publicPages.wet")}
                   </span>
                   <span className="text-[11px] font-bold text-ink-600 flex items-center gap-1">
                     <Scale className="h-3 w-3" />
@@ -72,12 +74,12 @@ export function AmpasTable({
                 <div className="grid grid-cols-2 gap-2 text-[10px] font-bold text-ink-700 py-1.5 border-y border-line/35 my-1">
                   <div className="flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5 text-brand-900 shrink-0" />
-                    <span>Distilasi: {listing.distillationDate || "2026-07-01"}</span>
+                    <span>{t("publicPages.distillation")}: {listing.distillationDate || "2026-07-01"}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Truck className="h-3.5 w-3.5 text-brand-900 shrink-0" />
                     <span className="capitalize">
-                      {listing.shippingOption === "self-pickup" ? "Ambil Sendiri" : listing.shippingOption === "cargo" ? "Kargo" : "Kargo & Mandiri"}
+                      {listing.shippingOption === "self-pickup" ? t("publicPages.pickup") : listing.shippingOption === "cargo" ? t("publicPages.cargo") : t("publicPages.cargoAndPickup")}
                     </span>
                   </div>
                 </div>
@@ -95,7 +97,7 @@ export function AmpasTable({
               {/* Price and Action Footer */}
               <div className="flex items-center justify-between pt-4 border-t border-line/30">
                 <div className="space-y-0.5">
-                  <span className="text-[9px] font-bold text-ink-600 uppercase">Harga Per Kg</span>
+                  <span className="text-[9px] font-bold text-ink-600 uppercase">{t("publicPages.pricePerKg")}</span>
                   <span className="font-extrabold text-brand-950 text-sm block">
                     {formatRupiah(listing.pricePerKg.amount)}
                   </span>
@@ -112,7 +114,7 @@ export function AmpasTable({
                   <button
                     onClick={() => onDelete(listing.id)}
                     className="p-2 bg-red-50 hover:bg-red-100 border border-red-200/50 text-red-700 rounded-xl transition-colors cursor-pointer"
-                    aria-label="Hapus listing"
+                    aria-label={t("sellerPanel.deleteProduct")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -127,7 +129,7 @@ export function AmpasTable({
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-line/40">
           <span className="text-xs font-semibold text-ink-600">
-            Menampilkan <strong className="text-brand-950">{startIndex + 1}</strong> - <strong className="text-brand-950">{Math.min(startIndex + itemsPerPage, totalCount)}</strong> dari <strong className="text-brand-950">{totalCount}</strong> listing
+            {t("sellerPanel.showing")} <strong className="text-brand-950">{startIndex + 1}</strong> - <strong className="text-brand-950">{Math.min(startIndex + itemsPerPage, totalCount)}</strong> {t("sellerPanel.from")} <strong className="text-brand-950">{totalCount}</strong> listing
           </span>
           <div className="flex gap-2">
             <button
@@ -135,7 +137,7 @@ export function AmpasTable({
               disabled={currentPage === 1}
               className="py-1.5 px-4 bg-white-soft border border-line rounded-xl text-xs font-bold text-brand-950 hover:bg-cream-100 disabled:opacity-50 disabled:hover:bg-white-soft transition-all cursor-pointer"
             >
-              Sebelumnya
+              {t("sellerPanel.previous")}
             </button>
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
               <button
@@ -155,7 +157,7 @@ export function AmpasTable({
               disabled={currentPage === totalPages}
               className="py-1.5 px-4 bg-white-soft border border-line rounded-xl text-xs font-bold text-brand-950 hover:bg-cream-100 disabled:opacity-50 disabled:hover:bg-white-soft transition-all cursor-pointer"
             >
-              Berikutnya
+              {t("sellerPanel.next")}
             </button>
           </div>
         </div>

@@ -6,6 +6,8 @@ import {
 } from "@/lib/dal/marketplace";
 import { SectionShell } from "@/components/ui/section-shell";
 import { PassportSkeleton } from "@/components/ui/skeletons";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/dictionaries";
 
 export const dynamic = "force-dynamic";
 
@@ -18,12 +20,17 @@ const PassportShell = nextDynamic(
   }
 );
 
-export const metadata: Metadata = {
-  title: "Nilam Passport - NILOKA",
-  description: "Cari dan verifikasi keaslian serta transparansi asal bahan baku minyak nilam Aceh untuk produk kecantikan, kesehatan, dan wewangian Anda.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+
+  return {
+    title: translate(locale, "publicPages.passportMetadataTitle"),
+    description: translate(locale, "publicPages.passportMetadataDescription"),
+  };
+}
 
 export default async function PassportPage() {
+  const locale = await getRequestLocale();
   const [products, passports] = await Promise.all([
     getPublishedProductsDto(),
     getPassportsDto(),
@@ -31,7 +38,7 @@ export default async function PassportPage() {
 
   return (
     <SectionShell
-      eyebrow="Transparansi"
+      eyebrow={translate(locale, "publicPages.transparency")}
       title="Nilam Passport"
     >
       <div className="mt-8">

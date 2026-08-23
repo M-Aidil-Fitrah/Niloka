@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Bot, RotateCcw, Send, X } from "lucide-react";
 import type { ChatMessage, ChatResponse } from "@/lib/contracts";
 import { formatRupiah } from "@/lib/formatters";
+import { useLocale } from "@/context/locale-context";
 
 const MarkdownMessage = dynamic(
   () => import("@/components/chatbot/markdown-message").then((m) => m.MarkdownMessage),
@@ -35,10 +36,10 @@ function createMessage(role: ChatMessage["role"], content: string, sentAt: numbe
   };
 }
 
-function formatTime(ts: number): string {
+function formatTime(ts: number, dateLocale: string): string {
   if (ts <= 0) return "";
 
-  return new Date(ts).toLocaleTimeString("id-ID", {
+  return new Date(ts).toLocaleTimeString(dateLocale, {
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -46,18 +47,18 @@ function formatTime(ts: number): string {
 
 // ─── Greeting & starter questions ─────────────────────────────────────────────
 
-function getDynamicGreeting(path: string): string {
+function getDynamicGreeting(path: string, t: (key: string, fallback?: string) => string): string {
   if (path === "/products" || path.startsWith("/products/"))
-    return "Sedang cari produk nilam? Tanyakan rekomendasi, manfaat, atau bahan baku langsung dari penyuling Aceh.";
+    return t("global.chatbotProducts");
   if (path.startsWith("/ampas"))
-    return "Tertarik Ampas Nilam B2B? Tanyakan ketersediaan, harga per kg, atau opsi pengiriman ke lokasi kamu.";
+    return t("global.chatbotAmpas");
   if (path.startsWith("/artikel"))
-    return "Ada pertanyaan tentang artikel yang sedang kamu baca? Atau ingin tahu lebih soal dunia nilam Aceh?";
+    return t("global.chatbotArticles");
   if (path.startsWith("/admin"))
-    return "Halo Admin. Ada yang bisa dibantu terkait operasional atau data platform?";
+    return t("global.chatbotAdmin");
   if (path.startsWith("/seller"))
-    return "Butuh bantuan kelola toko? Tanyakan cara buat promo, daftarkan ampas B2B, atau gunakan AI untuk deskripsi produk.";
-  return "Halo! Aku NILOKA Assistant — bisa bantu soal produk nilam, Nilam Passport, ampas B2B, atau cara belanja di platform ini.";
+    return t("global.chatbotSeller");
+  return t("global.chatbotDefault");
 }
 
 function getStarterQuestions(path: string): string[] {
@@ -76,6 +77,8 @@ function getStarterQuestions(path: string): string[] {
 
 export function FloatingChatbot() {
   const pathname = usePathname();
+  const { locale, t } = useLocale();
+  const dateLocale = locale === "en" ? "en-US" : "id-ID";
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<TimestampedMessage[]>([]);
@@ -97,7 +100,7 @@ export function FloatingChatbot() {
           {
             id: `assistant-greeting-${pathname}`,
             role: "assistant",
-            content: getDynamicGreeting(pathname),
+            content: getDynamicGreeting(pathname, t),
             sentAt: 0,
           },
         ];
@@ -136,7 +139,7 @@ export function FloatingChatbot() {
     const currentMessages =
       messages.length > 0
         ? messages
-        : [createMessage("assistant", getDynamicGreeting(pathname), requestTime)];
+        : [createMessage("assistant", getDynamicGreeting(pathname, t), requestTime)];
     const nextMessages = [...currentMessages, userMsg].slice(-20);
     setMessages(nextMessages);
     setInput("");
@@ -198,7 +201,7 @@ export function FloatingChatbot() {
       const assistantErrorMsg = createMessage("assistant", msg, requestTime);
       setMessages((cur) => [...cur.slice(-19), assistantErrorMsg]);
     }
-  }, [isLoading, messages, pathname]);
+  }, [isLoading, messages, pathname, t]);
 
   const starterQuestions = getStarterQuestions(pathname);
   const isStreaming = typeof streamState === "string" && streamState !== "waiting";
@@ -284,7 +287,7 @@ export function FloatingChatbot() {
                   </div>
                   {msg.sentAt > 0 && (
                     <time className="px-1 text-[10px] text-ink-600/70">
-                      {formatTime(msg.sentAt)}
+                      {formatTime(msg.sentAt, dateLocale)}
                     </time>
                   )}
                 </div>
@@ -297,7 +300,7 @@ export function FloatingChatbot() {
                   </div>
                   {msg.sentAt > 0 && (
                     <time className="px-1 text-[10px] text-ink-600/70">
-                      {formatTime(msg.sentAt)}
+                      {formatTime(msg.sentAt, dateLocale)}
                     </time>
                   )}
                 </div>
@@ -318,7 +321,7 @@ export function FloatingChatbot() {
                   </div>
                 </div>
                 <time className="px-1 text-[10px] text-ink-600/70">
-                  {formatTime(streamStartedAt)}
+                  {formatTime(streamStartedAt, dateLocale)}
                 </time>
               </div>
             )}
@@ -333,7 +336,7 @@ export function FloatingChatbot() {
                   <span aria-hidden className="mt-0.5 inline-block h-3 w-0.5 animate-pulse rounded-full bg-brand-700 align-middle" />
                 </div>
                 <time className="px-1 text-[10px] text-ink-600/70">
-                  {formatTime(streamStartedAt)}
+                  {formatTime(streamStartedAt, dateLocale)}
                 </time>
               </div>
             )}
@@ -378,7 +381,7 @@ export function FloatingChatbot() {
             onSubmit={(e) => { e.preventDefault(); sendMessage(input); }}
             className="flex shrink-0 items-end gap-2 border-t border-line bg-cream-100 p-3"
           >
-            <label className="sr-only" htmlFor="niloka-chat-input">Tulis pesan</label>
+            <label className="sr-only" htmlFor="niloka-chat-input">{t("global.chatInputLabel")}</label>
             <textarea
               ref={textareaRef}
               id="niloka-chat-input"
@@ -390,13 +393,13 @@ export function FloatingChatbot() {
                   sendMessage(input);
                 }
               }}
-              placeholder="Tulis pesan… (Enter kirim, Shift+Enter baris baru)"
+              placeholder={t("global.chatInputPlaceholder")}
               className="max-h-28 w-full flex-1 resize-none overflow-hidden rounded-xl border border-line bg-white px-3 py-2 text-[13px] text-brand-950 placeholder:text-ink-600/50 outline-none transition focus:border-brand-700 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               rows={1}
             />
             <button
               type="submit"
-              aria-label="Kirim pesan"
+              aria-label={t("global.sendMessage")}
               disabled={isLoading || !input.trim()}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-950 text-white transition hover:bg-brand-800 disabled:opacity-30"
             >

@@ -1,10 +1,16 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/dictionaries";
 
-export const metadata: Metadata = {
-  title: "Seller Portal - NILOKA",
-  description: "Kelola katalog produk, listing ampas B2B, pantau transparansi Nilam Passport, dan buat deskripsi produk dengan bantuan AI.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+
+  return {
+    title: "Seller Portal - NILOKA",
+    description: translate(locale, "dashboard.sellerDescription"),
+  };
+}
 
 type SellerLayoutProps = {
   children: ReactNode;

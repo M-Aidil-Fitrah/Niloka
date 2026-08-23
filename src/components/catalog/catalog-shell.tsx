@@ -22,6 +22,7 @@ import { ChevronDownIcon, FilterIcon } from "@/components/ui/icons";
 import { formatRupiah } from "@/lib/formatters";
 import { cn } from "@/lib/styles";
 import { BundleShell } from "@/components/catalog/bundle-shell";
+import { useLocale } from "@/context/locale-context";
 
 type SortOption = "featured" | "price-asc" | "price-desc" | "newest";
 
@@ -36,11 +37,11 @@ type CatalogShellProps = {
 
 const PRODUCTS_PER_PAGE = 8;
 
-const sortLabels: Record<SortOption, string> = {
-  featured: "Terlaris",
-  "price-asc": "Harga Terendah",
-  "price-desc": "Harga Tertinggi",
-  newest: "Terbaru",
+const sortLabelKeys: Record<SortOption, string> = {
+  featured: "catalog.sortFeatured",
+  "price-asc": "catalog.sortPriceAsc",
+  "price-desc": "catalog.sortPriceDesc",
+  newest: "catalog.sortNewest",
 };
 
 export function CatalogShell({
@@ -61,6 +62,7 @@ export function CatalogShell({
   const [showMobileFilter, setShowMobileFilter] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [showBundles, setShowBundles] = useState(false);
+  const { t } = useLocale();
 
   function handleResetFilters() {
     setSearchQuery("");
@@ -181,16 +183,16 @@ export function CatalogShell({
             onKeyDown={() => {}}
             role="button"
             tabIndex={-1}
-            aria-label="Tutup filter"
+            aria-label={t("catalog.close")}
           />
           <aside className="absolute bottom-0 left-0 right-0 max-h-[85vh] overflow-y-auto rounded-t-[28px] bg-white-soft p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-brand-950">Filter</h3>
+              <h3 className="text-lg font-bold text-brand-950">{t("catalog.filter")}</h3>
               <button
                 className="text-sm font-semibold text-brand-700"
                 onClick={() => setShowMobileFilter(false)}
               >
-                Tutup
+                {t("catalog.close")}
               </button>
             </div>
             <CatalogSidebar
@@ -218,14 +220,14 @@ export function CatalogShell({
               type="search"
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-              placeholder="Cari produk berdasarkan nama atau deskripsi..."
+              placeholder={t("catalog.searchPlaceholder")}
               className="w-full rounded-full border border-line bg-white-soft py-2.5 pl-11 pr-10 text-sm font-medium text-brand-950 outline-none placeholder:text-ink-600/70 focus:border-brand-700 focus:ring-2 focus:ring-brand-700/10 transition-all"
             />
             {searchQuery && (
               <button
                 onClick={() => { setSearchQuery(""); setCurrentPage(1); }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center size-6 rounded-full text-ink-600 hover:text-brand-900 hover:bg-cream-100 transition-all cursor-pointer"
-                aria-label="Hapus pencarian"
+                aria-label={t("catalog.clearSearch")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -242,7 +244,7 @@ export function CatalogShell({
                 onClick={() => setShowMobileFilter(true)}
               >
                 <FilterIcon />
-                Filter
+                {t("catalog.filter")}
                 {hasActiveFilters && (
                   <span className="ml-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-900 text-[10px] text-white-soft">
                     {selectedCategories.length + selectedForms.length + selectedFunctions.length}
@@ -251,7 +253,7 @@ export function CatalogShell({
               </button>
             )}
             <p className="text-sm text-ink-600">
-              {showBundles ? `${bundles.length} paket rekomendasi` : `${sorted.length} produk`}
+              {showBundles ? `${bundles.length} ${t("catalog.bundleCount")}` : `${sorted.length} ${t("catalog.products")}`}
             </p>
           </div>
 
@@ -267,7 +269,7 @@ export function CatalogShell({
                       ? "bg-brand-900 text-white-soft"
                       : "text-ink-600 hover:bg-cream-50"
                   )}
-                  title="Tampilan Grid"
+                  title={t("catalog.gridView")}
                 >
                   <Grid className="h-4 w-4" />
                 </button>
@@ -279,7 +281,7 @@ export function CatalogShell({
                       ? "bg-brand-900 text-white-soft"
                       : "text-ink-600 hover:bg-cream-50"
                   )}
-                  title="Tampilan List"
+                  title={t("catalog.listView")}
                 >
                   <List className="h-4 w-4" />
                 </button>
@@ -309,12 +311,12 @@ export function CatalogShell({
                   className="inline-flex items-center gap-2 rounded-full border border-line bg-white-soft px-4 py-2 text-sm font-semibold text-brand-900 transition-all duration-200 hover:border-brand-700"
                   onClick={() => setShowSort(!showSort)}
                 >
-                  {sortLabels[sort]}
+                  {t(sortLabelKeys[sort])}
                   <ChevronDownIcon />
                 </button>
                 {showSort && (
                   <div className="absolute right-0 top-full z-20 mt-2 min-w-[180px] overflow-hidden rounded-2xl border border-line bg-white-soft py-1 shadow-xl">
-                    {(Object.entries(sortLabels) as [SortOption, string][]).map(([key, label]) => (
+                    {(Object.keys(sortLabelKeys) as SortOption[]).map((key) => (
                       <button
                         key={key}
                         className={`block w-full px-4 py-2.5 text-left text-sm font-medium transition-colors ${
@@ -326,7 +328,7 @@ export function CatalogShell({
                           setCurrentPage(1);
                         }}
                       >
-                        {label}
+                        {t(sortLabelKeys[key])}
                       </button>
                     ))}
                   </div>
@@ -344,7 +346,7 @@ export function CatalogShell({
               className="inline-flex items-center gap-2 rounded-full border border-line bg-cream-50/50 hover:bg-cream-100 px-4 py-2 text-xs font-bold text-brand-900 transition-all cursor-pointer shadow-sm"
             >
               <ArrowLeft className="h-4 w-4" />
-              Kembali ke Katalog Produk
+              {t("catalog.backToCatalog")}
             </button>
             <BundleShell
               products={products}
@@ -393,7 +395,7 @@ export function CatalogShell({
                                   tone={tag === "best-seller" ? "gold" : "brand"}
                                   className="text-[9px] min-h-4.5 px-1.5 shadow-sm"
                                 >
-                                  {tag === "best-seller" ? "Best Seller" : tag === "new-arrival" ? "Baru" : tag}
+                                  {tag === "best-seller" ? "Best Seller" : tag === "new-arrival" ? t("catalog.newArrival") : tag}
                                 </Badge>
                               ))}
                             </div>
@@ -430,7 +432,7 @@ export function CatalogShell({
 
                             {productPromos.length > 0 && (
                               <span className="rounded-full bg-emerald-800 px-2 py-0.5 text-[9px] font-extrabold text-white-soft shadow-sm border border-emerald-700/50">
-                                {productPromos[0].code}: {productPromos[0].type === "percentage" ? `${productPromos[0].value}%` : "Diskon"}
+                                {productPromos[0].code}: {productPromos[0].type === "percentage" ? `${productPromos[0].value}%` : t("catalog.discount")}
                               </span>
                             )}
                           </div>
@@ -442,11 +444,11 @@ export function CatalogShell({
               )
             ) : (
               <div className="flex flex-col items-center justify-center rounded-[28px] border border-line bg-white-soft py-20 text-center">
-                <p className="text-lg font-semibold text-brand-950">Tidak ada produk ditemukan</p>
-                <p className="mt-2 text-sm text-ink-600">{searchQuery ? `Pencarian "${searchQuery}" tidak menghasilkan produk.` : "Coba ubah filter untuk menemukan produk yang Anda cari."}</p>
+                <p className="text-lg font-semibold text-brand-950">{t("catalog.noProducts")}</p>
+                <p className="mt-2 text-sm text-ink-600">{searchQuery ? t("catalog.noSearchResult").replace("{query}", searchQuery) : t("catalog.adjustFilters")}</p>
                 {hasActiveFilters && (
                   <Button className="mt-5" variant="secondary" onClick={handleResetFilters}>
-                    Reset Filter
+                    {t("catalog.resetFilter")}
                   </Button>
                 )}
               </div>

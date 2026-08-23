@@ -1,24 +1,28 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { PriceDisplay } from "@/components/ui/price-display";
 import type { Product, Promo } from "@/lib/contracts";
 import { Store } from "lucide-react";
+import { useLocale } from "@/context/locale-context";
 
 type ProductCardProps = {
   product: Product;
   promos: Promo[];
 };
 
-const tagLabels: Record<string, string> = {
-  "best-seller": "Best Seller",
-  "new-arrival": "Baru",
-  "nilam-passport": "Passport",
-  "aroma-calm": "Aroma Calm",
-  "limited-batch": "Limited",
-};
-
 export function ProductCard({ product, promos }: ProductCardProps) {
+  const { t } = useLocale();
+  const tagLabels: Record<string, string> = {
+    "best-seller": "Best Seller",
+    "new-arrival": t("catalog.newArrival"),
+    "nilam-passport": "Passport",
+    "aroma-calm": "Aroma Calm",
+    "limited-batch": "Limited",
+  };
+
   return (
     <div className="group flex flex-col justify-between overflow-hidden rounded-[24px] border border-line bg-white-soft transition-all duration-200 hover:border-brand-700/40 hover:ring-2 hover:ring-gold-500/20 hover:shadow-lg h-full">
       <Link href={`/products/${product.slug}`} className="block flex-1">
@@ -49,13 +53,13 @@ export function ProductCard({ product, promos }: ProductCardProps) {
               <span className="font-mono tracking-wider">{promos[0].code}</span>
               <span className="border-l border-white/20 pl-1.5 opacity-90 flex items-center gap-0.5">
                 {promos[0].type === "percentage" ? (
-                  `Diskon ${promos[0].value}%`
+                  t("catalog.discountPercent").replace("{value}", String(promos[0].value))
                 ) : promos[0].type === "fixed-amount" ? (
                   <>
-                    Diskon <PriceDisplay amount={promos[0].value} showTooltip={false} className="border-none p-0 font-extrabold" />
+                    {t("catalog.discount")} <PriceDisplay amount={promos[0].value} showTooltip={false} className="border-none p-0 font-extrabold" />
                   </>
                 ) : (
-                  "Bebas Ongkir"
+                  t("catalog.freeShipping")
                 )}
               </span>
             </div>

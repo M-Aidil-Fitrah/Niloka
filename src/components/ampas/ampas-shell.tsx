@@ -5,22 +5,23 @@ import { AmpasCard } from "./ampas-card";
 import { AmpasFilters } from "./ampas-filters";
 import { Search } from "lucide-react";
 import type { AmpasListing, AmpasUsageTag } from "@/lib/contracts";
+import { useLocale } from "@/context/locale-context";
 
 type AmpasShellProps = {
   listings: AmpasListing[];
 };
 
-const usageFilters = [
-  { id: "Semua", label: "Semua Penggunaan" },
-  { id: "compost", label: "Kompos Organik" },
-  { id: "briquette", label: "Bahan Briket" },
-  { id: "mulch", label: "Mulsa" },
-  { id: "industrial-cellulose", label: "Selulosa Industri" },
-  { id: "mushroom-media", label: "Media Jamur" },
-  { id: "animal-feed", label: "Pakan Ternak" },
-];
-
 export function AmpasShell({ listings }: AmpasShellProps) {
+  const { t } = useLocale();
+  const usageFilters = [
+    { id: "Semua", label: t("publicPages.allUsage") },
+    { id: "compost", label: t("publicPages.organicCompost") },
+    { id: "briquette", label: t("publicPages.briquetteMaterial") },
+    { id: "mulch", label: t("publicPages.agriculturalMulch") },
+    { id: "industrial-cellulose", label: t("publicPages.industrialCellulose") },
+    { id: "mushroom-media", label: t("publicPages.mushroomMedia") },
+    { id: "animal-feed", label: t("publicPages.animalFeed") },
+  ];
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCondition, setSelectedCondition] = useState<"Semua" | "dry" | "wet">("Semua");
   const [selectedUsage, setSelectedUsage] = useState("Semua");
@@ -63,7 +64,7 @@ export function AmpasShell({ listings }: AmpasShellProps) {
               <input
                 type="text"
                 className="w-full bg-transparent text-xs font-semibold outline-none placeholder:text-ink-600/70 text-brand-950"
-                placeholder="Cari kecamatan atau kabupaten..."
+                placeholder={t("publicPages.ampasSearchPlaceholder")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -83,7 +84,7 @@ export function AmpasShell({ listings }: AmpasShellProps) {
                       : "border-line bg-cream-50 text-brand-950 hover:border-brand-700"
                   }`}
                 >
-                  {cond === "Semua" ? "Semua" : cond === "dry" ? "Kering" : "Basah"}
+                  {cond === "Semua" ? t("publicPages.all") : cond === "dry" ? t("publicPages.dry") : t("publicPages.wet")}
                 </button>
               ))}
             </div>
@@ -127,8 +128,8 @@ export function AmpasShell({ listings }: AmpasShellProps) {
           </div>
         ) : (
           <div className="rounded-[28px] border border-line bg-white-soft py-20 text-center text-ink-600">
-            <p className="font-semibold text-brand-950">Tidak ada listing ampas ditemukan</p>
-            <p className="mt-1 text-xs">Sesuaikan kriteria penyaringan atau kecamatan pencarian Anda.</p>
+            <p className="font-semibold text-brand-950">{t("publicPages.noAmpas")}</p>
+            <p className="mt-1 text-xs">{t("publicPages.adjustAmpas")}</p>
           </div>
         )}
       </section>

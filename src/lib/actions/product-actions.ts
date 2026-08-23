@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { requireSeller } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/generated/prisma/client";
 import { z } from "zod";
 import type { Product } from "@/lib/contracts";
+import { getRequestLocale } from "@/lib/i18n/server";
 import {
   toPrismaProductForm,
   fromPrismaProductForm,
@@ -22,6 +24,10 @@ import {
   fromPrismaProductStatus,
   generateSlug,
 } from "@/lib/prisma-mappers";
+import {
+  applyProductTranslations,
+  generateProductEnglishTranslation,
+} from "@/lib/translation/content-translations";
 
 const productSaveSchema = z.object({
   id: z.string(),
@@ -237,6 +243,32 @@ export async function saveProductAction(
   revalidatePath(`/products/${slug}`);
   revalidatePath("/seller");
 
+  const productForTranslation: Product = {
+    id: data.id,
+    slug,
+    sellerId: data.sellerId,
+    categoryId: data.categoryId,
+    passportId: "",
+    name: data.name,
+    shortDescription: data.shortDescription,
+    form: data.form,
+    functions: data.functions as Product["functions"],
+    tags: data.tags as Product["tags"],
+    price: data.price,
+    originalPrice: data.originalPrice?.amount
+      ? { amount: data.originalPrice.amount, currency: "IDR" }
+      : undefined,
+    stock: data.stock,
+    status: data.status,
+    image: data.image,
+    gallery: data.gallery ?? [],
+    featuredRank: 999,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  after(() => generateProductEnglishTranslation(productForTranslation));
+
   return { ok: true, id: data.id };
 }
 
@@ -373,21 +405,18 @@ export async function searchProductPreviewAction(
         { shortDescription: { contains: q, mode: "insensitive" } },
       ],
     },
-    select: {
-      id: true,
-      slug: true,
-      name: true,
-      form: true,
-      priceAmount: true,
-      priceCurrency: true,
-      imageSrc: true,
-      imageAlt: true,
+    include: {
+      gallery: {
+        orderBy: {
+          sortOrder: "asc",
+        },
+      },
     },
     orderBy: { featuredRank: "asc" },
     take: 6,
   });
 
-  return rows.map((row) => ({
+  const previews = rows.map((row) => ({
     id: row.id,
     slug: row.slug,
     name: row.name,
@@ -395,4 +424,48 @@ export async function searchProductPreviewAction(
     price: { amount: row.priceAmount, currency: row.priceCurrency as "IDR" },
     image: { src: row.imageSrc, alt: row.imageAlt },
   }));
+
+  const locale = await getRequestLocale();
+  if (locale !== "en") {
+    return previews;
+  }
+
+  const localizedProducts = await applyProductTranslations(
+    rows.map((row) => ({
+      id: row.id,
+      slug: row.slug,
+      sellerId: "",
+      categoryId: "",
+      passportId: "",
+      name: row.name,
+      shortDescription: row.shortDescription,
+      form: fromPrismaProductForm(row.form),
+      functions: [],
+      tags: [],
+      price: { amount: row.priceAmount, currency: row.priceCurrency as "IDR" },
+      stock: 0,
+      status: "published",
+      image: { src: row.imageSrc, alt: row.imageAlt },
+      gallery: row.gallery.map((image) => ({
+        src: image.src,
+        alt: image.alt,
+      })),
+      featuredRank: 999,
+      createdAt: "",
+      updatedAt: "",
+    })),
+    locale,
+  );
+  const localizedById = new Map(localizedProducts.map((product) => [product.id, product]));
+
+  return previews.map((item) => {
+    const localized = localizedById.get(item.id);
+    return localized
+      ? {
+          ...item,
+          name: localized.name,
+          image: localized.image,
+        }
+      : item;
+  });
 }

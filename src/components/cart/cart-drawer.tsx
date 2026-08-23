@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PriceDisplay } from "@/components/ui/price-display";
 import { getCartItemsDetailAction } from "@/lib/actions/checkout-actions";
 import { showToast } from "@/lib/toast";
+import { useLocale } from "@/context/locale-context";
 
 type CartItemDetail = {
   id: string;
@@ -70,6 +71,7 @@ export function CartDrawer() {
   const [details, setDetails] = useState<CartItemDetail[]>([]);
   const [isLoadingDetails, setIsLoadingDetails] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+  const { t } = useLocale();
 
   useEffect(() => {
     if (!isCartDrawerOpen) return;
@@ -98,7 +100,7 @@ export function CartDrawer() {
         if (unavailableIds.length > 0) {
           unavailableIds.forEach((id) => removeItem(id));
           showToast(
-            `${unavailableIds.length} produk tidak lagi tersedia dan telah dihapus dari keranjang.`,
+            `${unavailableIds.length} ${t("commerce.unavailableRemoved")}`,
             "error",
           );
         }
@@ -107,7 +109,7 @@ export function CartDrawer() {
         if (!cancelled) {
           setDetails([]);
           setIsLoadingDetails(false);
-          showToast("Gagal memuat detail keranjang. Coba lagi.", "error");
+          showToast(t("commerce.loadCartFailed"), "error");
         }
       });
 
@@ -139,12 +141,12 @@ export function CartDrawer() {
     for (const item of items) {
       const d = detailMap.get(item.id);
       // If still loading, use a placeholder seller key so items stay grouped
-      const seller = isLoadingDetails ? "__loading__" : (d?.sellerName || "Penjual");
+      const seller = isLoadingDetails ? "__loading__" : (d?.sellerName || t("account.seller"));
       if (!groupsMap.has(seller)) groupsMap.set(seller, []);
       groupsMap.get(seller)!.push({ cartItem: item, detail: d });
     }
     return Array.from(groupsMap.entries()).map(([sellerName, sellerItems]) => ({ sellerName, items: sellerItems }));
-  }, [items, detailMap, isLoadingDetails]);
+  }, [items, detailMap, isLoadingDetails, t]);
 
   const allSelected = items.length > 0 && selectedIds.size === items.length;
 
@@ -176,9 +178,9 @@ export function CartDrawer() {
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-5 w-5 text-brand-900" />
-            <h2 className="text-base font-extrabold text-brand-950">Keranjang ({totalCount})</h2>
+            <h2 className="text-base font-extrabold text-brand-950">{t("commerce.cart")} ({totalCount})</h2>
           </div>
-          <button onClick={closeCartDrawer} aria-label="Tutup keranjang" className="rounded-full p-1.5 text-ink-600 hover:bg-cream-100 transition-colors cursor-pointer"><X className="h-5 w-5" /></button>
+          <button onClick={closeCartDrawer} aria-label={t("commerce.closeCart")} className="rounded-full p-1.5 text-ink-600 hover:bg-cream-100 transition-colors cursor-pointer"><X className="h-5 w-5" /></button>
         </div>
 
         {/* Body */}
@@ -186,9 +188,9 @@ export function CartDrawer() {
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center px-6">
               <ShoppingBag className="h-12 w-12 text-ink-600/30 mb-4" />
-              <p className="text-sm font-bold text-ink-600">Keranjang belanja kosong</p>
-              <p className="mt-1 text-xs text-ink-500">Tambahkan produk dari halaman produk atau bursa ampas.</p>
-              <Link href="/products" onClick={closeCartDrawer} className="mt-6 h-10 rounded-xl bg-brand-900 px-5 text-xs font-bold text-white flex items-center justify-center hover:bg-brand-800 transition-colors">Mulai Belanja</Link>
+              <p className="text-sm font-bold text-ink-600">{t("commerce.cartEmpty")}</p>
+              <p className="mt-1 text-xs text-ink-500">{t("commerce.cartEmptyHint")}</p>
+              <Link href="/products" onClick={closeCartDrawer} className="mt-6 h-10 rounded-xl bg-brand-900 px-5 text-xs font-bold text-white flex items-center justify-center hover:bg-brand-800 transition-colors">{t("commerce.startShopping")}</Link>
             </div>
           ) : (
             <div className="divide-y divide-line/60">
@@ -196,7 +198,7 @@ export function CartDrawer() {
               <div className="sticky top-0 z-10 bg-white px-5 py-2.5 border-b border-line/40">
                 <label className="flex items-center gap-2 text-xs font-bold text-ink-600 cursor-pointer">
                   <input type="checkbox" checked={allSelected} onChange={toggleSelectAll} className="h-4 w-4 rounded border-line accent-brand-900 focus:ring-gold-500" />
-                  Pilih Semua
+                  {t("commerce.selectAll")}
                 </label>
               </div>
 
@@ -239,14 +241,14 @@ export function CartDrawer() {
                               <AlertTriangle className="h-6 w-6 text-red-400" />
                             </div>
                             <div className="flex-1 min-w-0">
-                              <span className="text-[9px] font-extrabold text-red-500 uppercase tracking-wider">Tidak Tersedia</span>
-                              <p className="text-sm font-bold text-ink-600 truncate">Produk tidak ditemukan</p>
-                              <p className="text-[11px] text-ink-500 mt-0.5">Produk ini sudah tidak ada atau telah dihapus.</p>
+                              <span className="text-[9px] font-extrabold text-red-500 uppercase tracking-wider">{t("commerce.unavailable")}</span>
+                              <p className="text-sm font-bold text-ink-600 truncate">{t("commerce.productMissing")}</p>
+                              <p className="text-[11px] text-ink-500 mt-0.5">{t("commerce.productMissingBody")}</p>
                               <button
                                 onClick={() => removeItem(item.id)}
                                 className="mt-2 flex items-center gap-1 text-[11px] font-bold text-red-500 hover:text-red-700 transition-colors cursor-pointer"
                               >
-                                <Trash2 className="h-3 w-3" /> Hapus dari keranjang
+                                <Trash2 className="h-3 w-3" /> {t("commerce.removeFromCart")}
                               </button>
                             </div>
                           </div>
@@ -281,7 +283,7 @@ export function CartDrawer() {
                           {/* Product info */}
                           <div className="flex-1 min-w-0">
                             <span className="text-[9px] font-extrabold text-gold-600 uppercase tracking-wider">
-                              {item.kind === "product" ? "Produk Nilam" : "Ampas Nilam"}
+                              {item.kind === "product" ? t("commerce.productKind") : t("commerce.wasteKind")}
                             </span>
                             <p className="text-sm font-bold text-brand-950 truncate">{detail.name}</p>
                             <p className="text-xs font-extrabold text-brand-950 mt-0.5 flex items-center gap-0.5">
@@ -294,7 +296,7 @@ export function CartDrawer() {
                                 <span className="px-2 text-xs font-bold text-brand-950 min-w-5 text-center">{item.quantity}</span>
                                 <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="px-2 hover:bg-cream-100 text-xs font-bold text-brand-950 h-full flex items-center justify-center cursor-pointer"><Plus className="h-2.5 w-2.5" /></button>
                               </div>
-                              <button onClick={() => removeItem(item.id)} className="p-1.5 text-ink-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer" aria-label="Hapus item"><Trash2 className="h-3.5 w-3.5" /></button>
+                              <button onClick={() => removeItem(item.id)} className="p-1.5 text-ink-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer" aria-label={t("commerce.removeItem")}><Trash2 className="h-3.5 w-3.5" /></button>
                             </div>
                           </div>
                         </div>
@@ -311,7 +313,7 @@ export function CartDrawer() {
         {items.length > 0 && (
           <div className="border-t border-line bg-cream-50 p-5 space-y-3">
             <div className="flex items-center justify-between text-sm">
-              <span className="font-semibold text-ink-600">{selectedSubtotal > 0 ? `${selectedIds.size} barang dipilih` : "Belum ada barang dipilih"}</span>
+              <span className="font-semibold text-ink-600">{selectedSubtotal > 0 ? `${selectedIds.size} ${t("commerce.selectedItems")}` : t("commerce.noSelectedItems")}</span>
               <span className="font-extrabold text-brand-950"><PriceDisplay amount={selectedSubtotal} /></span>
             </div>
             <Link
@@ -319,7 +321,7 @@ export function CartDrawer() {
               onClick={(e) => { if (selectedIds.size === 0) e.preventDefault(); else closeCartDrawer(); }}
             >
               <Button className={`w-full h-11 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 ${selectedIds.size > 0 ? "bg-brand-950 hover:bg-brand-900 text-white cursor-pointer" : "bg-ink-600/20 text-ink-600/50 cursor-not-allowed"}`} disabled={selectedIds.size === 0 || isLoadingDetails}>
-                {isLoadingDetails ? "Memuat..." : `Checkout (${selectedIds.size})`}
+                {isLoadingDetails ? t("commerce.loading") : `Checkout (${selectedIds.size})`}
                 {!isLoadingDetails && <ChevronRight className="h-4 w-4" />}
               </Button>
             </Link>

@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import type { CommunityDiagnoseResultDto, CommunityPostDto } from "@/lib/dal/community-dal";
 import { createPostAction } from "@/lib/actions/community-actions";
+import { useLocale } from "@/context/locale-context";
 
 type HubShellProps = {
   posts: CommunityPostDto[];
@@ -42,12 +43,12 @@ type HubShellProps = {
 };
 
 const CATEGORIES = [
-  { value: "all", label: "Semua Kategori" },
-  { value: "BUDIDAYA", label: "Diskusi Budidaya" },
-  { value: "PANEN", label: "Bagikan Panen/Produk" },
-  { value: "REVIEW", label: "Review & Pengalaman" },
-  { value: "PASAR", label: "Tanya Harga & Pasar" },
-  { value: "UMUM", label: "Umum" },
+  { value: "all", labelKey: "hub.categories.all" },
+  { value: "BUDIDAYA", labelKey: "hub.categories.cultivation" },
+  { value: "PANEN", labelKey: "hub.categories.harvest" },
+  { value: "REVIEW", labelKey: "hub.categories.review" },
+  { value: "PASAR", labelKey: "hub.categories.market" },
+  { value: "UMUM", labelKey: "hub.categories.general" },
 ] as const;
 
 const LOCATIONS = ["all", "Aceh Jaya", "Aceh Selatan", "Gayo Lues"] as const;
@@ -64,10 +65,14 @@ function parseRecentDiagnoses(value: string | null): CommunityDiagnoseResultDto[
   }
 }
 
-function formatDiagnosisDate(timestamp: CommunityDiagnoseResultDto["timestamp"]) {
-  if (!timestamp) return "Tanggal tidak tersedia";
+function formatDiagnosisDate(
+  timestamp: CommunityDiagnoseResultDto["timestamp"],
+  dateLocale: string,
+  fallback: string,
+) {
+  if (!timestamp) return fallback;
 
-  return new Date(timestamp).toLocaleDateString("id-ID");
+  return new Date(timestamp).toLocaleDateString(dateLocale);
 }
 
 export function HubShell({
@@ -80,6 +85,8 @@ export function HubShell({
 }: HubShellProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { locale, t } = useLocale();
+  const dateLocale = locale === "en" ? "en-US" : "id-ID";
 
   // Search & Filter State
   const [search, setSearch] = useState(initialSearch);
@@ -123,7 +130,7 @@ export function HubShell({
             const latestDiagnose = list[0];
             setAttachedDiagnose(latestDiagnose);
             setNewCategory("BUDIDAYA");
-            setNewTitle("Diskusi Diagnosa AI: " + (latestDiagnose.diagnosis ?? "Tanaman Nilam"));
+            setNewTitle(`${t("hub.diagnosisPostTitle")}: ${latestDiagnose.diagnosis ?? t("hub.plantFallback")}`);
           }
 
           // Try to load the image from sessionStorage
@@ -158,7 +165,7 @@ export function HubShell({
       // Clean up the URL parameter smoothly
       router.replace("/nilam-hub");
     }
-  }, [searchParams, router]);
+  }, [searchParams, router, t]);
 
   // Handle live search / filters update by pushing router path
   const updateFilters = (
@@ -234,11 +241,11 @@ export function HubShell({
     e.preventDefault();
     if (!currentUser) return;
     if (!newContent.trim()) {
-      setPostError("Konten postingan wajib diisi.");
+      setPostError(t("hub.contentRequired"));
       return;
     }
     if (!newCategory) {
-      setPostError("Kategori wajib dipilih.");
+      setPostError(t("hub.categoryRequired"));
       return;
     }
 
@@ -277,7 +284,7 @@ export function HubShell({
         setPostError(res.message);
       }
     } catch {
-      setPostError("Gagal membagikan postingan. Silakan coba lagi.");
+      setPostError(t("hub.submitFailed"));
     } finally {
       setIsSubmittingPost(false);
     }
@@ -285,7 +292,8 @@ export function HubShell({
 
   // Get localized tag names and styling
   const getCategoryLabel = (cat: string) => {
-    return CATEGORIES.find((c) => c.value === cat)?.label || cat;
+    const category = CATEGORIES.find((c) => c.value === cat);
+    return category ? t(category.labelKey) : cat;
   };
 
   const getCategoryBadgeClass = (cat: string) => {
@@ -319,13 +327,13 @@ export function HubShell({
         <div>
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white-soft px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-brand-850">
             <UsersRound className="h-3.5 w-3.5" />
-            Komunitas Nilam
+            {t("hub.community")}
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight text-brand-950 sm:text-3xl">
             Nilam <span className="font-accent italic text-brand-900">Hub</span>
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-650">
-            Diskusi singkat, tanya jawab budidaya, panen, review produk, dan info pasar dari komunitas NILOKA.
+            {t("hub.subtitle")}
           </p>
         </div>
         <button
@@ -333,7 +341,7 @@ export function HubShell({
           className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-900 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-brand-800 sm:w-fit"
         >
           <Plus className="h-4 w-4" />
-          Buat Diskusi
+          {t("hub.createDiscussion")}
         </button>
       </div>
 
@@ -348,14 +356,14 @@ export function HubShell({
                 {currentUser?.name?.charAt(0) ?? "N"}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-brand-950">Apa yang ingin kamu diskusikan?</p>
+                <p className="text-sm font-bold text-brand-950">{t("hub.composerTitle")}</p>
                 <p className="mt-0.5 text-xs leading-relaxed text-ink-600 sm:truncate">
-                  Bagikan pertanyaan, panen, review, atau update harga pasar.
+                  {t("hub.composerHint")}
                 </p>
               </div>
             </div>
             <span className="inline-flex w-full justify-center rounded-full bg-brand-900 px-4 py-2 text-xs font-bold text-white sm:w-auto">
-              Mulai
+              {t("hub.start")}
             </span>
           </button>
 
@@ -365,7 +373,7 @@ export function HubShell({
                 <Search className="absolute left-3.5 h-4.5 w-4.5 text-brand-700/55" />
                 <input
                   type="text"
-                  placeholder="Cari diskusi, topik budidaya, atau harga ampas..."
+                  placeholder={t("hub.searchPlaceholder")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   onKeyDown={(e) => {
@@ -382,7 +390,7 @@ export function HubShell({
                       updateFilters("", selectedCategory, selectedLocation, selectedSort);
                     }}
                     className="absolute right-3 rounded-full p-1 text-ink-600 transition-all hover:bg-cream-100 hover:text-brand-950"
-                    aria-label="Hapus pencarian"
+                    aria-label={t("hub.deleteSearch")}
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -395,7 +403,7 @@ export function HubShell({
                   onChange={(e) => handleLocationChange(e.target.value)}
                   className="w-full appearance-none rounded-xl border border-line bg-cream-50/30 py-3 pl-4 pr-10 text-xs font-bold text-brand-950 outline-none transition-all focus:border-brand-700 focus:bg-white"
                 >
-                  <option value="all">Semua Wilayah</option>
+                  <option value="all">{t("hub.allRegions")}</option>
                   {LOCATIONS.filter((l) => l !== "all").map((loc) => (
                     <option key={loc} value={loc}>
                       {loc}
@@ -411,9 +419,9 @@ export function HubShell({
                   onChange={(e) => handleSortChange(e.target.value)}
                   className="w-full appearance-none rounded-xl border border-line bg-cream-50/30 py-3 pl-4 pr-10 text-xs font-bold text-brand-950 outline-none transition-all focus:border-brand-700 focus:bg-white"
                 >
-                  <option value="newest">Terbaru</option>
-                  <option value="likes">Terpopuler</option>
-                  <option value="replies">Banyak Dibalas</option>
+                  <option value="newest">{t("hub.newest")}</option>
+                  <option value="likes">{t("hub.popular")}</option>
+                  <option value="replies">{t("hub.mostReplies")}</option>
                 </select>
                 <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-900" />
               </div>
@@ -422,7 +430,7 @@ export function HubShell({
                 onClick={() => updateFilters(search, selectedCategory, selectedLocation, selectedSort)}
                 className="w-full rounded-xl bg-brand-900 px-5 py-3 text-xs font-bold text-white transition-all hover:bg-brand-800 sm:col-span-2 xl:col-span-1"
               >
-                Cari
+                {t("hub.search")}
               </button>
             </div>
 
@@ -439,7 +447,7 @@ export function HubShell({
                         : "border-line bg-white text-ink-700 hover:border-brand-750 hover:text-brand-900"
                     }`}
                   >
-                    {cat.label}
+                    {t(cat.labelKey)}
                   </button>
                 );
               })}
@@ -450,12 +458,12 @@ export function HubShell({
             <div>
               <h2 className="text-sm font-extrabold text-brand-950">{selectedCategoryLabel}</h2>
               <p className="text-xs text-ink-600">
-                {posts.length} diskusi aktif dalam tampilan ini
+                {posts.length} {t("hub.activeDiscussions")}
               </p>
             </div>
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white-soft px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-ink-650">
               <Flame className="h-3.5 w-3.5 text-red-650" />
-              Live Feed
+              {t("hub.liveFeed")}
             </span>
           </div>
 
@@ -489,7 +497,7 @@ export function HubShell({
                             </span>
                           )}
                           <span className="text-xs text-ink-500">
-                            {new Date(post.createdAt).toLocaleDateString("id-ID", {
+                            {new Date(post.createdAt).toLocaleDateString(dateLocale, {
                               day: "numeric",
                               month: "short",
                             })}
@@ -519,7 +527,7 @@ export function HubShell({
                         </div>
 
                         <h3 className="mt-3 break-words text-base font-extrabold leading-snug text-brand-950 group-hover:text-brand-800">
-                          {post.title || "Diskusi Komunitas"}
+                          {post.title || t("hub.discussionFallback")}
                         </h3>
                         <p className="mt-2 line-clamp-3 break-words text-sm leading-relaxed text-ink-700">
                           {post.content}
@@ -554,11 +562,11 @@ export function HubShell({
                         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line/45 pt-3 text-xs font-bold text-ink-650">
                           <span className="flex items-center gap-1.5">
                             <Heart className={`h-4 w-4 ${post.likedByCurrentUser ? "fill-red-600 text-red-600" : ""}`} />
-                            {post.likesCount} Suka
+                            {post.likesCount} {t("hub.likes")}
                           </span>
                           <span className="flex items-center gap-1.5">
                             <MessageSquare className="h-4 w-4" />
-                            {post.commentsCount} Komentar
+                            {post.commentsCount} {t("hub.comments")}
                           </span>
                         </div>
                       </div>
@@ -572,9 +580,9 @@ export function HubShell({
               <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-cream-100 text-brand-700">
                 <Search className="h-7 w-7" />
               </div>
-              <h3 className="text-base font-extrabold text-brand-950">Belum ada diskusi yang cocok</h3>
+              <h3 className="text-base font-extrabold text-brand-950">{t("hub.noMatchTitle")}</h3>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-600">
-                Tidak ada postingan yang cocok dengan pencarian &quot;{search}&quot; atau filter yang aktif.
+                {t("hub.noMatchBody")}
               </p>
               <button
                 onClick={() => {
@@ -585,7 +593,7 @@ export function HubShell({
                 }}
                 className="mt-5 rounded-full bg-brand-900 px-5 py-2.5 text-xs font-bold text-white transition-all hover:bg-brand-800"
               >
-                Reset Filter
+                {t("hub.resetFilter")}
               </button>
             </div>
           )}
@@ -594,21 +602,21 @@ export function HubShell({
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-32 lg:self-start">
           <div className="rounded-2xl border border-line bg-white-soft p-4 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-extrabold text-brand-950">Ringkasan Komunitas</h2>
+              <h2 className="text-sm font-extrabold text-brand-950">{t("hub.summary")}</h2>
               <BarChart3 className="h-4 w-4 text-brand-850" />
             </div>
             <div className="mt-4 grid grid-cols-3 divide-x divide-line rounded-xl bg-cream-50/50 py-3">
               <div className="min-w-0 px-2 text-center sm:px-3">
                 <p className="text-base font-extrabold text-brand-950 sm:text-lg">{posts.length}</p>
-                <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-ink-600 sm:text-[10px]">Diskusi</p>
+                <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-ink-600 sm:text-[10px]">{t("hub.discussions")}</p>
               </div>
               <div className="min-w-0 px-2 text-center sm:px-3">
                 <p className="text-base font-extrabold text-brand-950 sm:text-lg">{totalReplies}</p>
-                <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-ink-600 sm:text-[10px]">Komentar</p>
+                <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-ink-600 sm:text-[10px]">{t("hub.comments")}</p>
               </div>
               <div className="min-w-0 px-2 text-center sm:px-3">
                 <p className="text-base font-extrabold text-brand-950 sm:text-lg">{totalLikes}</p>
-                <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-ink-600 sm:text-[10px]">Suka</p>
+                <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-ink-600 sm:text-[10px]">{t("hub.likes")}</p>
               </div>
             </div>
           </div>
@@ -616,7 +624,7 @@ export function HubShell({
           <div className="rounded-2xl border border-line bg-white-soft p-4 shadow-sm">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-brand-850" />
-              <h2 className="text-sm font-extrabold text-brand-950">Diskusi Ramai</h2>
+              <h2 className="text-sm font-extrabold text-brand-950">{t("hub.busyDiscussions")}</h2>
             </div>
             <div className="mt-3 space-y-3">
               {topDiscussions.length > 0 ? (
@@ -627,7 +635,7 @@ export function HubShell({
                     className="block rounded-xl border border-line/60 bg-cream-50/35 p-3 transition-all hover:border-brand-700/55 hover:bg-white"
                   >
                     <p className="line-clamp-2 break-words text-xs font-extrabold leading-snug text-brand-950">
-                      {post.title || "Diskusi Komunitas"}
+                      {post.title || t("hub.discussionFallback")}
                     </p>
                     <div className="mt-2 flex items-center gap-3 text-[10px] font-bold text-ink-600">
                       <span className="flex items-center gap-1">
@@ -642,7 +650,7 @@ export function HubShell({
                   </Link>
                 ))
               ) : (
-                <p className="text-xs leading-relaxed text-ink-600">Diskusi ramai akan tampil setelah ada postingan.</p>
+                <p className="text-xs leading-relaxed text-ink-600">{t("hub.busyPlaceholder")}</p>
               )}
             </div>
           </div>
@@ -650,7 +658,7 @@ export function HubShell({
           <div className="rounded-2xl border border-line bg-white-soft p-4 shadow-sm">
             <div className="flex items-center gap-2">
               <Sprout className="h-4 w-4 text-brand-850" />
-              <h2 className="text-sm font-extrabold text-brand-950">Topik Cepat</h2>
+              <h2 className="text-sm font-extrabold text-brand-950">{t("hub.quickTopics")}</h2>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               {CATEGORIES.filter((cat) => cat.value !== "all").map((cat) => (
@@ -659,13 +667,13 @@ export function HubShell({
                   onClick={() => handleCategoryChange(cat.value)}
                   className="max-w-full rounded-full border border-line bg-cream-50/35 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-ink-700 transition-all hover:border-brand-750 hover:text-brand-900"
                 >
-                  {cat.label}
+                  {t(cat.labelKey)}
                 </button>
               ))}
             </div>
             {activeLocations.length > 0 && (
               <div className="mt-4 border-t border-line/50 pt-3">
-                <p className="text-[10px] font-extrabold uppercase tracking-wider text-ink-600">Wilayah Aktif</p>
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-ink-600">{t("hub.activeRegions")}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {activeLocations.map((location) => (
                     <span
@@ -691,7 +699,7 @@ export function HubShell({
             <div className="flex items-center justify-between pb-4 border-b border-line/50 mb-5">
               <div className="flex items-center gap-2">
                 <Plus className="h-5 w-5 text-brand-900" />
-                <h3 className="font-bold text-brand-950 text-base">Buat Postingan Baru</h3>
+                <h3 className="font-bold text-brand-950 text-base">{t("hub.createPost")}</h3>
               </div>
               <button
                 onClick={() => setIsCreateModalOpen(false)}
@@ -714,11 +722,11 @@ export function HubShell({
               {/* Title */}
               <div>
                 <label className="block text-xs font-bold text-ink-700 mb-1.5">
-                  Judul Postingan (Opsional)
+                  {t("hub.titleLabel")}
                 </label>
                 <input
                   type="text"
-                  placeholder="Misal: Tanya takaran pupuk untuk tanaman 2 bulan"
+                  placeholder={t("hub.titlePlaceholder")}
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   className="w-full rounded-xl border border-line px-4 py-3 text-xs font-semibold outline-none focus:border-brand-700 transition-all text-brand-950"
@@ -730,7 +738,7 @@ export function HubShell({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-bold text-ink-700 mb-1.5">
-                    Kategori / Topik Forum <span className="text-red-500">*</span>
+                    {t("hub.categoryLabel")} <span className="text-red-500">*</span>
                   </label>
                   <select
                     required
@@ -740,10 +748,10 @@ export function HubShell({
                     }
                     className="w-full rounded-xl border border-line px-4 py-3 text-xs font-semibold outline-none focus:border-brand-700 bg-white transition-all text-brand-950 cursor-pointer"
                   >
-                    <option value="">Pilih topik...</option>
+                    <option value="">{t("hub.chooseTopic")}</option>
                     {CATEGORIES.filter((c) => c.value !== "all").map((cat) => (
                       <option key={cat.value} value={cat.value}>
-                        {cat.label}
+                        {t(cat.labelKey)}
                       </option>
                     ))}
                   </select>
@@ -751,14 +759,14 @@ export function HubShell({
 
                 <div>
                   <label className="block text-xs font-bold text-ink-700 mb-1.5">
-                    Lokasi Wilayah (Opsional)
+                    {t("hub.locationLabel")}
                   </label>
                   <select
                     value={newLocation}
                     onChange={(e) => setNewLocation(e.target.value)}
                     className="w-full rounded-xl border border-line px-4 py-3 text-xs font-semibold outline-none focus:border-brand-700 bg-white transition-all text-brand-950 cursor-pointer"
                   >
-                    <option value="">Pilih asal wilayah...</option>
+                    <option value="">{t("hub.chooseRegion")}</option>
                     {LOCATIONS.filter((l) => l !== "all").map((loc) => (
                       <option key={loc} value={loc}>
                         {loc}
@@ -771,11 +779,11 @@ export function HubShell({
               {/* Content */}
               <div>
                 <label className="block text-xs font-bold text-ink-700 mb-1.5">
-                  Isi Postingan / Teks <span className="text-red-500">*</span>
+                  {t("hub.contentLabel")} <span className="text-red-500">*</span>
                 </label>
                 <textarea
                   required
-                  placeholder="Tuliskan pertanyaan, rincian produk, ulasan, atau obrolan bebas seputar nilam di sini..."
+                  placeholder={t("hub.contentPlaceholder")}
                   value={newContent}
                   onChange={(e) => setNewContent(e.target.value)}
                   className="w-full h-32 rounded-xl border border-line p-4 text-xs font-semibold outline-none focus:border-brand-700 resize-none transition-all text-brand-950"
@@ -786,12 +794,12 @@ export function HubShell({
               {/* Photos Upload */}
               <div>
                 <label className="block text-xs font-bold text-ink-700 mb-1.5">
-                  Unggah Foto (Opsional, Maksimal 3)
+                  {t("hub.uploadPhoto")}
                 </label>
                 <div className="flex flex-wrap gap-3 items-center">
                   <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-line bg-cream-50/30 text-center hover:border-brand-700 transition-all">
                     <Upload className="h-5 w-5 text-brand-800/60" />
-                    <span className="text-[9px] font-bold text-ink-600 mt-1">Pilih Foto</span>
+                    <span className="text-[9px] font-bold text-ink-600 mt-1">{t("hub.choosePhoto")}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -830,7 +838,7 @@ export function HubShell({
               {recentDiagnoses.length > 0 && (
                 <div>
                   <label className="block text-xs font-bold text-ink-700 mb-1.5">
-                    Lampirkan Hasil Diagnosa AI Terakhir?
+                    {t("hub.attachDiagnosisTitle")}
                   </label>
                   {attachedDiagnose ? (
                     <div className="flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50/45 p-3.5 text-xs font-semibold text-teal-800">
@@ -838,7 +846,7 @@ export function HubShell({
                         <CheckCircle2 className="h-4 w-4 text-teal-700" />
                         <span>
                           {attachedDiagnose.diagnosis} ({attachedDiagnose.confidence}%) -{" "}
-                          {formatDiagnosisDate(attachedDiagnose.timestamp)}
+                          {formatDiagnosisDate(attachedDiagnose.timestamp, dateLocale, t("hub.dateUnavailable"))}
                         </span>
                       </div>
                       <button
@@ -846,7 +854,7 @@ export function HubShell({
                         onClick={() => setAttachedDiagnose(null)}
                         className="text-teal-900 hover:text-red-650 font-bold ml-4 cursor-pointer"
                       >
-                        Batal Lampirkan
+                        {t("hub.cancelAttachment")}
                       </button>
                     </div>
                   ) : (
@@ -861,7 +869,7 @@ export function HubShell({
                               {diag.diagnosis} ({diag.confidence}%)
                             </span>
                             <span className="text-[10px] text-ink-500 block">
-                              {formatDiagnosisDate(diag.timestamp)}
+                              {formatDiagnosisDate(diag.timestamp, dateLocale, t("hub.dateUnavailable"))}
                             </span>
                           </div>
                           <button
@@ -872,7 +880,7 @@ export function HubShell({
                             }}
                             className="rounded-full bg-brand-100 hover:bg-brand-200 text-brand-900 px-3 py-1 font-bold text-[10px] cursor-pointer"
                           >
-                            Lampirkan
+                            {t("hub.attachDiagnosis")}
                           </button>
                         </div>
                       ))}
@@ -888,7 +896,7 @@ export function HubShell({
                   onClick={() => setIsCreateModalOpen(false)}
                   className="rounded-full border border-line px-5 py-2.5 text-xs font-bold text-ink-700 hover:bg-cream-100 transition-all cursor-pointer"
                 >
-                  Batal
+                  {t("hub.cancel")}
                 </button>
                 <button
                   type="submit"
@@ -897,10 +905,10 @@ export function HubShell({
                 >
                   {isSubmittingPost ? (
                     <>
-                      <Loader2 className="h-4.5 w-4.5 animate-spin mr-1.5" /> Mengirim...
+                      <Loader2 className="h-4.5 w-4.5 animate-spin mr-1.5" /> {t("hub.sharing")}
                     </>
                   ) : (
-                    "Bagikan"
+                    t("hub.share")
                   )}
                 </button>
               </div>
@@ -916,22 +924,22 @@ export function HubShell({
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-650 mx-auto mb-4 border border-red-150">
               <AlertCircle className="h-6 w-6" />
             </div>
-            <h3 className="text-base font-extrabold text-brand-950 mb-2">Login Diperlukan</h3>
+            <h3 className="text-base font-extrabold text-brand-950 mb-2">{t("hub.loginRequired")}</h3>
             <p className="text-xs text-ink-700 mb-6 leading-relaxed">
-              Anda harus masuk ke akun NILOKA Anda terlebih dahulu sebelum dapat membuat postingan, menyukai diskusi, atau mengirim komentar.
+              {t("hub.loginRequiredBody")}
             </p>
             <div className="flex flex-col gap-2.5">
               <Link
                 href="/auth/login"
                 className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-full shadow-sm text-xs font-bold text-white bg-brand-950 hover:bg-brand-900 transition-all"
               >
-                Masuk (Login)
+                {t("hub.signIn")}
               </Link>
               <button
                 onClick={() => setIsAuthModalOpen(false)}
                 className="w-full flex justify-center py-2.5 px-4 border border-line rounded-full text-xs font-bold text-brand-950 bg-cream-50 hover:bg-cream-100 transition-all cursor-pointer"
               >
-                Kembali
+                {t("hub.back")}
               </button>
             </div>
           </div>

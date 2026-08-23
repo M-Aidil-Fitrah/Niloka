@@ -10,6 +10,7 @@ import { PriceDisplay } from "@/components/ui/price-display";
 import { MapPinIcon, StarIcon } from "@/components/ui/icons";
 import type { Product, Seller, Promo } from "@/lib/contracts";
 import { useCart } from "@/context/cart-context";
+import { useLocale } from "@/context/locale-context";
 
 type ProductInfoProps = {
   product: Product;
@@ -17,17 +18,10 @@ type ProductInfoProps = {
   promos?: Promo[];
 };
 
-const tagLabels: Record<string, string> = {
-  "best-seller": "Best Seller",
-  "new-arrival": "Baru",
-  "nilam-passport": "Passport Terverifikasi",
-  "aroma-calm": "Aroma Calm",
-  "limited-batch": "Limited Batch",
-};
-
 export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) {
   const { addItem } = useCart();
   const router = useRouter();
+  const { t } = useLocale();
   const [isAdded, setIsAdded] = useState(false);
   const [isBuyingNow, setIsBuyingNow] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
@@ -65,6 +59,13 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
     setCopiedCode(code);
     setTimeout(() => setCopiedCode(null), 2000);
   };
+  const tagLabels: Record<string, string> = {
+    "best-seller": "Best Seller",
+    "new-arrival": t("catalog.newArrival"),
+    "nilam-passport": t("catalog.verifiedPassport"),
+    "aroma-calm": "Aroma Calm",
+    "limited-batch": "Limited Batch",
+  };
 
   return (
     <div className="flex flex-col">
@@ -95,7 +96,7 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
               <PriceDisplay amount={product.originalPrice.amount} showTooltip={false} />
             </span>
             <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100 uppercase tracking-wider">
-              Hemat {Math.round(((product.originalPrice.amount - product.price.amount) / product.originalPrice.amount) * 100)}%
+              {t("catalog.save")} {Math.round(((product.originalPrice.amount - product.price.amount) / product.originalPrice.amount) * 100)}%
             </span>
           </>
         )}
@@ -106,13 +107,13 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
       {/* Description */}
       <div className="space-y-4">
         <h2 className="text-sm font-bold uppercase tracking-wider text-ink-600">
-          Deskripsi Produk
+          {t("catalog.productDescription")}
         </h2>
         <p className="text-base leading-relaxed text-ink-800">
           {product.shortDescription}
         </p>
         <p className="text-sm leading-relaxed text-ink-600">
-          Setiap tetes minyak atsiri dan produk turunan nilam kami melalui proses seleksi ketat untuk menjamin keaslian wewangian khas nilam Aceh yang kaya, tahan lama, dan menenangkan. Cocok sebagai bagian dari ritual kebersihan, perawatan diri, maupun sebagai pengharum ruangan.
+          {t("catalog.defaultDescription")}
         </p>
       </div>
 
@@ -122,7 +123,7 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
       <div className="rounded-2xl border border-line bg-white-soft p-4 sm:p-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="text-sm font-semibold text-brand-950">Penjual</h3>
+            <h3 className="text-sm font-semibold text-brand-950">{t("catalog.seller")}</h3>
             <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
               <Link
                 href={`/sellers/${seller.slug}`}
@@ -132,7 +133,7 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
               </Link>
               {seller.verificationStatus === "verified" && (
                 <Badge tone="brand" className="text-[10px] py-0 px-1.5 min-h-5 flex items-center font-bold">
-                  Terverifikasi
+                  {t("catalog.verified")}
                 </Badge>
               )}
             </div>
@@ -141,7 +142,7 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
                 <MapPinIcon className="h-3.5 w-3.5 text-brand-700" />
                 {seller.location.city}, {seller.location.province}
               </span>
-              <span className="capitalize">Tipe: {seller.type}</span>
+              <span className="capitalize">{t("catalog.sellerType")}: {seller.type}</span>
             </div>
             
             <div className="mt-4">
@@ -150,7 +151,7 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-900 hover:text-white-soft border border-brand-900/30 rounded-xl px-3 py-2 bg-white hover:bg-brand-900 transition-all shadow-sm duration-200"
               >
                 <Store className="h-3.5 w-3.5" />
-                Kunjungi Toko
+                {t("catalog.visitStore")}
               </Link>
             </div>
           </div>
@@ -161,7 +162,7 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
               {seller.ratingAverage.toFixed(1)}
             </span>
             <span className="mt-1 text-[10px] font-semibold text-ink-650">
-              {seller.totalReviews} Ulasan
+              {seller.totalReviews} {t("catalog.reviews")}
             </span>
           </div>
         </div>
@@ -173,7 +174,7 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
           <div className="flex items-center gap-2">
             <Ticket className="h-4 w-4 text-brand-900" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-brand-950">
-              Voucher Toko Tersedia
+              {t("catalog.availableVouchers")}
             </h3>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -189,23 +190,23 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
                     </span>
                     {promo.type === "free-shipping" && (
                       <span className="text-[8.5px] font-bold text-blue-800 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100 uppercase">
-                        Free Ongkir
+                        {t("catalog.freeShipping")}
                       </span>
                     )}
                   </div>
                   <span className="text-xs font-black text-brand-950 block pt-0.5">
                     {promo.type === "percentage" ? (
-                      `Diskon ${promo.value}%`
+                      t("catalog.discountPercent").replace("{value}", String(promo.value))
                     ) : promo.type === "fixed-amount" ? (
                       <span className="flex items-center gap-0.5">
-                        Potongan <PriceDisplay amount={promo.value} showTooltip={false} className="border-none p-0 font-black inline" />
+                        {t("catalog.discountAmount")} <PriceDisplay amount={promo.value} showTooltip={false} className="border-none p-0 font-black inline" />
                       </span>
                     ) : (
-                      "Bebas Ongkos Kirim"
+                      t("catalog.freeShipping")
                     )}
                   </span>
                   <span className="text-[9px] text-ink-600 block leading-tight">
-                    Min. Belanja <PriceDisplay amount={promo.minSubtotal.amount} showTooltip={false} />
+                    {t("catalog.minSpend")} <PriceDisplay amount={promo.minSubtotal.amount} showTooltip={false} />
                   </span>
                 </div>
                 
@@ -217,12 +218,12 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
                     {copiedCode === promo.code ? (
                       <span className="flex items-center gap-1 text-[10px] font-bold">
                         <Check className="h-3 w-3 text-emerald-400" />
-                        Tersalin
+                        {t("catalog.copied")}
                       </span>
                     ) : (
                       <span className="flex items-center gap-1 text-[10px] font-bold">
                         <Copy className="h-3 w-3" />
-                        Klaim
+                        {t("catalog.claim")}
                       </span>
                     )}
                   </button>
@@ -242,7 +243,7 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
           onClick={handleBuyNow}
         >
           <ShoppingCart className="h-4 w-4" />
-          {isBuyingNow ? "Memproses..." : "Beli Sekarang"}
+          {isBuyingNow ? t("catalog.processing") : t("catalog.buyNow")}
         </Button>
         <Button
           className={`flex-1 transition-all duration-300 ${
@@ -255,10 +256,10 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
           {isAdded ? (
             <span className="flex items-center justify-center gap-1.5">
               <CheckCircle className="h-4 w-4" />
-              Ditambahkan!
+              {t("catalog.added")}
             </span>
           ) : (
-            "Masukkan Keranjang"
+            t("catalog.addToCart")
           )}
         </Button>
         <Link
@@ -266,7 +267,7 @@ export function ProductInfo({ product, seller, promos = [] }: ProductInfoProps) 
           className="flex-1"
         >
           <Button variant="secondary" className="w-full" size="md">
-            Hubungi Penjual
+            {t("catalog.contactSeller")}
           </Button>
         </Link>
       </div>

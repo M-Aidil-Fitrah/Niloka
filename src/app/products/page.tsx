@@ -9,6 +9,8 @@ import {
 } from "@/lib/dal/marketplace";
 import { SectionShell } from "@/components/ui/section-shell";
 import { CatalogSkeleton } from "@/components/ui/skeletons";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/dictionaries";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +23,14 @@ const CatalogShell = nextDynamic(
   }
 );
 
-export const metadata: Metadata = {
-  title: "Katalog Produk - NILOKA",
-  description: "Jelajahi produk turunan minyak nilam Aceh berkualitas tinggi, mulai dari minyak atsiri murni, roll-on aromaterapi, sabun artisan, hingga lilin wangi alami.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+
+  return {
+    title: translate(locale, "catalog.metadataTitle"),
+    description: translate(locale, "catalog.metadataDescription"),
+  };
+}
 
 export default async function ProductsPage({
   searchParams,
@@ -32,6 +38,7 @@ export default async function ProductsPage({
   searchParams: Promise<{ search?: string }>;
 }) {
   const { search } = await searchParams;
+  const locale = await getRequestLocale();
   const [products, categories, promos, bundles, sellers] = await Promise.all([
     getPublishedProductsDto({ searchQuery: search }),
     getProductCategoriesDto(),
@@ -43,7 +50,7 @@ export default async function ProductsPage({
   return (
     <SectionShell
       eyebrow="Marketplace"
-      title="Katalog Produk Nilam"
+      title={translate(locale, "catalog.productCatalogTitle")}
     >
       <div className="mt-8">
         <CatalogShell

@@ -20,9 +20,11 @@ import { StepBusinessInfo } from "@/components/seller/apply-form/step-business-i
 import { StepDocuments } from "@/components/seller/apply-form/step-documents";
 import { StepConfirmation } from "@/components/seller/apply-form/step-confirmation";
 import { StepSuccess } from "@/components/seller/apply-form/step-success";
+import { useLocale } from "@/context/locale-context";
 
 export default function ApplySellerPage() {
   const { user, isLoading } = useAuth();
+  const { t } = useLocale();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,31 +57,31 @@ export default function ApplySellerPage() {
   }, [user]);
 
   // Validators
-  const validateName = (val: string) => {
+  const validateName = React.useCallback((val: string) => {
     if (!val) return "";
-    return val.trim().length >= 3 ? "" : "Nama lengkap minimal 3 karakter";
-  };
+    return val.trim().length >= 3 ? "" : t("applySeller.fullNameMin");
+  }, [t]);
 
-  const validatePhone = (val: string) => {
+  const validatePhone = React.useCallback((val: string) => {
     if (!val) return "";
     const cleanPhone = val.replace(/[\s-+]/g, "");
-    return /^\d{10,14}$/.test(cleanPhone) ? "" : "Format nomor tidak valid (10-14 digit)";
-  };
+    return /^\d{10,14}$/.test(cleanPhone) ? "" : t("applySeller.phoneInvalid");
+  }, [t]);
 
-  const validateNik = (val: string) => {
+  const validateNik = React.useCallback((val: string) => {
     if (!val) return "";
-    return /^\d{16}$/.test(val) ? "" : "NIK harus terdiri dari 16 digit angka";
-  };
+    return /^\d{16}$/.test(val) ? "" : t("applySeller.nikInvalid");
+  }, [t]);
 
-  const validateShopName = (val: string) => {
+  const validateShopName = React.useCallback((val: string) => {
     if (!val) return "";
-    return val.trim().length >= 3 ? "" : "Nama toko minimal 3 karakter";
-  };
+    return val.trim().length >= 3 ? "" : t("applySeller.shopNameMin");
+  }, [t]);
 
-  const validateDescription = (val: string) => {
+  const validateDescription = React.useCallback((val: string) => {
     if (!val) return "";
-    return val.trim().length >= 10 ? "" : "Deskripsi usaha minimal 10 karakter";
-  };
+    return val.trim().length >= 10 ? "" : t("applySeller.descriptionMin");
+  }, [t]);
 
   // Derive validation errors dynamically
   const errors = React.useMemo(() => {
@@ -91,14 +93,31 @@ export default function ApplySellerPage() {
     } else if (currentStep === 2) {
       errs.shopName = shopName ? validateShopName(shopName) : "";
       errs.description = description ? validateDescription(description) : "";
-      errs.city = city ? (city.trim() ? "" : "Kota/Kabupaten wajib diisi") : "";
-      errs.district = district ? (district.trim() ? "" : "Kecamatan wajib diisi") : "";
-      errs.detailAddress = detailAddress ? (detailAddress.trim() ? "" : "Alamat lengkap wajib diisi") : "";
+      errs.city = city ? (city.trim() ? "" : t("applySeller.cityRequired")) : "";
+      errs.district = district ? (district.trim() ? "" : t("applySeller.districtRequired")) : "";
+      errs.detailAddress = detailAddress ? (detailAddress.trim() ? "" : t("applySeller.addressRequired")) : "";
     } else if (currentStep === 3) {
-      errs.ktp = ktpFileName ? "" : "Foto KTP wajib diunggah";
+      errs.ktp = ktpFileName ? "" : t("applySeller.ktpRequired");
     }
     return errs;
-  }, [currentStep, name, phone, nik, shopName, description, city, district, detailAddress, ktpFileName]);
+  }, [
+    currentStep,
+    name,
+    phone,
+    nik,
+    shopName,
+    description,
+    city,
+    district,
+    detailAddress,
+    ktpFileName,
+    t,
+    validateDescription,
+    validateName,
+    validateNik,
+    validatePhone,
+    validateShopName,
+  ]);
 
   // Step validation state for locking button
   const isStep1Invalid = 
@@ -155,7 +174,7 @@ export default function ApplySellerPage() {
     } catch (err) {
       console.error(err);
       setIsSubmitting(false);
-      showToast("Terjadi kesalahan koneksi ke server.", "error");
+      showToast(t("applySeller.connectionError"), "error");
     }
   };
 
@@ -175,15 +194,15 @@ export default function ApplySellerPage() {
         <div className="my-auto py-16 px-4 sm:px-6 lg:px-8 flex justify-center">
           <div className="bg-white border border-line/35 rounded-3xl p-8 max-w-sm w-full text-center shadow-sm">
             <ShieldCheck className="h-12 w-12 text-brand-700 mx-auto mb-4 animate-pulse" />
-            <h2 className="text-xl font-extrabold text-brand-950 font-accent mb-2">Akses Terbatas</h2>
+            <h2 className="text-xl font-extrabold text-brand-950 font-accent mb-2">{t("applySeller.restrictedTitle")}</h2>
             <p className="text-xs text-ink-600 mb-6 font-semibold leading-relaxed">
-              Anda harus masuk ke akun Anda terlebih dahulu untuk dapat mengajukan diri menjadi penjual (seller) di NILOKA.
+              {t("applySeller.restrictedBody")}
             </p>
             <Link
               href="/auth/login?redirect=/apply-seller"
               className="w-full inline-flex justify-center items-center py-2.5 px-4 border border-transparent rounded-full shadow-sm text-xs font-bold !text-white bg-brand-950 hover:bg-brand-900 transition-all cursor-pointer"
             >
-              Masuk Sekarang
+              {t("applySeller.signInNow")}
             </Link>
           </div>
         </div>
@@ -216,7 +235,7 @@ export default function ApplySellerPage() {
                         {currentStep > step ? <Check className="h-4 w-4" /> : step}
                       </div>
                       <span className="absolute top-10 text-[9px] font-extrabold uppercase tracking-wider text-ink-600 whitespace-nowrap hidden sm:block">
-                        {step === 1 ? "Info Pribadi" : step === 2 ? "Info Bisnis" : step === 3 ? "Dokumen" : "Konfirmasi"}
+                        {step === 1 ? t("applySeller.personalInfo") : step === 2 ? t("applySeller.businessInfo") : step === 3 ? t("applySeller.documents") : t("applySeller.confirmation")}
                       </span>
                     </div>
                     {step < 4 && (
@@ -309,7 +328,7 @@ export default function ApplySellerPage() {
                       className="flex items-center gap-1 py-2 px-4 border border-line rounded-full text-xs font-bold text-brand-950 hover:bg-cream-50 transition-all cursor-pointer"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
-                      Kembali
+                      {t("applySeller.back")}
                     </button>
                   ) : (
                     <div />
@@ -322,7 +341,7 @@ export default function ApplySellerPage() {
                       disabled={isCurrentStepInvalid}
                       className="flex items-center gap-1 py-2 px-5 border border-transparent rounded-full text-xs font-bold text-white bg-brand-950 hover:bg-brand-900 disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer ml-auto"
                     >
-                      Lanjut
+                      {t("applySeller.next")}
                       <ChevronRight className="h-3.5 w-3.5" />
                     </button>
                   ) : (
@@ -331,7 +350,7 @@ export default function ApplySellerPage() {
                       disabled={isSubmitting || !agreeTerms}
                       className="flex items-center gap-1.5 py-2 px-6 border border-transparent rounded-full text-xs font-bold text-white bg-brand-900 hover:bg-brand-950 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer ml-auto hover:scale-[1.01]"
                     >
-                      {isSubmitting ? "Mengirim..." : "Kirim Pengajuan"}
+                      {isSubmitting ? t("applySeller.submitting") : t("applySeller.submit")}
                     </button>
                   )}
                 </div>

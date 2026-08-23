@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useLocale } from "@/context/locale-context";
 
 export default function ProductsError({
   error,
@@ -9,6 +10,7 @@ export default function ProductsError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const { t } = useLocale();
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -32,16 +34,16 @@ export default function ProductsError({
           </svg>
         </div>
         <div>
-          <h2 className="text-xl font-bold text-ink-900">Gagal Memuat Produk</h2>
+          <h2 className="text-xl font-bold text-ink-900">{t("global.productLoadFailed")}</h2>
           <p className="mt-2 text-ink-600">
-            Tidak dapat memuat daftar produk. Silakan coba lagi.
+            {t("global.productLoadFailedBody")}
           </p>
         </div>
         <button
           onClick={() => reset()}
           className="px-6 py-2.5 bg-brand-900 text-white-soft font-bold rounded-xl text-sm hover:bg-brand-850 transition-colors"
         >
-          Coba Lagi
+          {t("global.tryAgain")}
         </button>
       </div>
     </div>

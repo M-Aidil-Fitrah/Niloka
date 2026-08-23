@@ -9,6 +9,7 @@ import { ReviewModal } from "./review-modal";
 import type { AdminValidationItem, Seller } from "@/lib/contracts";
 import { useAuth } from "@/context/auth-context";
 import { approveValidationAction, rejectValidationAction, getAuditLogsAction, getAdminDashboardStatsAction, getAllUsersAction, getAllOrdersAction } from "@/lib/actions/admin-actions";
+import { useLocale } from "@/context/locale-context";
 
 type AdminShellProps = {
   validationItems: AdminValidationItem[];
@@ -30,6 +31,7 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
   const [users, setUsers] = useState<{ id: string; name: string | null; email: string | null; role: string; sellerId: string | null; createdAt: string }[]>([]);
   const [orders, setOrders] = useState<{ id: string; userName: string | null; status: string; grandTotal: number; itemCount: number; createdAt: string }[]>([]);
   const { user } = useAuth();
+  const { t, dateLocale } = useLocale();
 
   // Sync initial items
   useEffect(() => {
@@ -45,12 +47,12 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
 
   // Sidebar navigation configuration
   const navigation = [
-    { id: "overview", label: "Ringkasan Admin", icon: LayoutDashboard },
-    { id: "moderation", label: "Antrean Moderasi", icon: ClipboardCheck, count: queuedCount },
-    { id: "sellers", label: "Manajemen Mitra", icon: Store },
-    { id: "users", label: "Pengguna", icon: User },
-    { id: "orders", label: "Pesanan", icon: ShoppingBag },
-    { id: "logs", label: "Log Audit", icon: FileText },
+    { id: "overview", label: t("dashboard.adminOverview"), icon: LayoutDashboard },
+    { id: "moderation", label: t("dashboard.adminModeration"), icon: ClipboardCheck, count: queuedCount },
+    { id: "sellers", label: t("dashboard.adminSellers"), icon: Store },
+    { id: "users", label: t("dashboard.adminUsers"), icon: User },
+    { id: "orders", label: t("dashboard.adminOrders"), icon: ShoppingBag },
+    { id: "logs", label: t("dashboard.adminLogs"), icon: FileText },
   ];
 
   // Fetch dashboard stats on mount
@@ -113,24 +115,24 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
         return (
           <div className="rounded-[28px] border border-line bg-white-soft p-6 sm:p-8 space-y-6">
             <div>
-              <h3 className="text-base font-extrabold text-brand-950">Manajemen Mitra</h3>
-              <p className="text-xs text-ink-600 mt-1">Daftar seluruh mitra penjual ({sellers.length})</p>
+              <h3 className="text-base font-extrabold text-brand-950">{t("dashboard.sellersTitle")}</h3>
+              <p className="text-xs text-ink-600 mt-1">{t("dashboard.sellersDescription")} ({sellers.length})</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-line/60 text-ink-700 font-bold uppercase tracking-wider">
-                    <th className="p-3 font-bold">Nama</th>
-                    <th className="p-3 font-bold">Tipe</th>
-                    <th className="p-3 font-bold">Lokasi</th>
-                    <th className="p-3 font-bold">Status Verifikasi</th>
-                    <th className="p-3 font-bold">Rating</th>
-                    <th className="p-3 font-bold">Bergabung</th>
+                    <th className="p-3 font-bold">{t("dashboard.name")}</th>
+                    <th className="p-3 font-bold">{t("dashboard.type")}</th>
+                    <th className="p-3 font-bold">{t("dashboard.location")}</th>
+                    <th className="p-3 font-bold">{t("dashboard.verificationStatus")}</th>
+                    <th className="p-3 font-bold">{t("dashboard.rating")}</th>
+                    <th className="p-3 font-bold">{t("dashboard.joined")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line/35 font-medium text-brand-950">
                   {sellers.length === 0 ? (
-                    <tr><td colSpan={6} className="p-6 text-center text-ink-600 font-bold">Belum ada mitra terdaftar.</td></tr>
+                    <tr><td colSpan={6} className="p-6 text-center text-ink-600 font-bold">{t("dashboard.noRegisteredSellers")}</td></tr>
                   ) : (
                     sellers.map((s) => (
                       <tr key={s.id} className="hover:bg-cream-50/20 transition-colors">
@@ -143,11 +145,11 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
                             s.verificationStatus === "rejected" ? "bg-red-50 text-red-800 border border-red-200" :
                             "bg-amber-50 text-amber-800 border border-amber-200"
                           }`}>
-                            {s.verificationStatus === "verified" ? "Terverifikasi" : s.verificationStatus === "rejected" ? "Ditolak" : "Pending"}
+                            {s.verificationStatus === "verified" ? t("dashboard.verified") : s.verificationStatus === "rejected" ? t("dashboard.rejected") : t("dashboard.pending")}
                           </span>
                         </td>
                         <td className="p-3">{s.ratingAverage.toFixed(1)}</td>
-                        <td className="p-3 text-ink-600">{new Date(s.joinedAt).toLocaleDateString("id-ID")}</td>
+                        <td className="p-3 text-ink-600">{new Date(s.joinedAt).toLocaleDateString(dateLocale)}</td>
                       </tr>
                     ))
                   )}
@@ -160,23 +162,23 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
         return (
           <div className="rounded-[28px] border border-line bg-white-soft p-6 sm:p-8 space-y-6">
             <div>
-              <h3 className="text-base font-extrabold text-brand-950">Pengguna Terdaftar</h3>
-              <p className="text-xs text-ink-600 mt-1">Daftar seluruh pengguna platform ({users.length})</p>
+              <h3 className="text-base font-extrabold text-brand-950">{t("dashboard.usersTitle")}</h3>
+              <p className="text-xs text-ink-600 mt-1">{t("dashboard.usersDescription")} ({users.length})</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-line/60 text-ink-700 font-bold uppercase tracking-wider">
-                    <th className="p-3 font-bold">Nama</th>
-                    <th className="p-3 font-bold">Email</th>
-                    <th className="p-3 font-bold">Role</th>
+                    <th className="p-3 font-bold">{t("dashboard.name")}</th>
+                    <th className="p-3 font-bold">{t("dashboard.email")}</th>
+                    <th className="p-3 font-bold">{t("dashboard.role")}</th>
                     <th className="p-3 font-bold">Seller ID</th>
-                    <th className="p-3 font-bold">Daftar</th>
+                    <th className="p-3 font-bold">{t("dashboard.registerDate")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line/35 font-medium text-brand-950">
                   {users.length === 0 ? (
-                    <tr><td colSpan={5} className="p-6 text-center text-ink-600 font-bold">Belum ada pengguna.</td></tr>
+                    <tr><td colSpan={5} className="p-6 text-center text-ink-600 font-bold">{t("dashboard.noRegisteredUsers")}</td></tr>
                   ) : (
                     users.map((u) => (
                       <tr key={u.id} className="hover:bg-cream-50/20 transition-colors">
@@ -190,7 +192,7 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
                           }`}>{u.role}</span>
                         </td>
                         <td className="p-3 text-[10px] text-ink-600">{u.sellerId ?? "-"}</td>
-                        <td className="p-3 text-ink-600">{new Date(u.createdAt).toLocaleDateString("id-ID")}</td>
+                        <td className="p-3 text-ink-600">{new Date(u.createdAt).toLocaleDateString(dateLocale)}</td>
                       </tr>
                     ))
                   )}
@@ -203,24 +205,24 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
         return (
           <div className="rounded-[28px] border border-line bg-white-soft p-6 sm:p-8 space-y-6">
             <div>
-              <h3 className="text-base font-extrabold text-brand-950">Pesanan</h3>
-              <p className="text-xs text-ink-600 mt-1">Daftar seluruh pesanan ({orders.length})</p>
+              <h3 className="text-base font-extrabold text-brand-950">{t("dashboard.ordersTitle")}</h3>
+              <p className="text-xs text-ink-600 mt-1">{t("dashboard.ordersDescription")} ({orders.length})</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-line/60 text-ink-700 font-bold uppercase tracking-wider">
-                    <th className="p-3 font-bold">ID Pesanan</th>
-                    <th className="p-3 font-bold">Pembeli</th>
+                    <th className="p-3 font-bold">{t("dashboard.orderId")}</th>
+                    <th className="p-3 font-bold">{t("dashboard.buyer")}</th>
                     <th className="p-3 font-bold">Status</th>
-                    <th className="p-3 font-bold">Total</th>
+                    <th className="p-3 font-bold">{t("dashboard.total")}</th>
                     <th className="p-3 font-bold">Item</th>
-                    <th className="p-3 font-bold">Tanggal</th>
+                    <th className="p-3 font-bold">{t("dashboard.date")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line/35 font-medium text-brand-950">
                   {orders.length === 0 ? (
-                    <tr><td colSpan={6} className="p-6 text-center text-ink-600 font-bold">Belum ada pesanan.</td></tr>
+                    <tr><td colSpan={6} className="p-6 text-center text-ink-600 font-bold">{t("dashboard.noAdminOrders")}</td></tr>
                   ) : (
                     orders.map((o) => (
                       <tr key={o.id} className="hover:bg-cream-50/20 transition-colors">
@@ -236,7 +238,7 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
                         </td>
                         <td className="p-3 font-extrabold">Rp {(o.grandTotal).toLocaleString("id-ID")}</td>
                         <td className="p-3 text-ink-600">{o.itemCount}</td>
-                        <td className="p-3 text-ink-600">{new Date(o.createdAt).toLocaleDateString("id-ID")}</td>
+                        <td className="p-3 text-ink-600">{new Date(o.createdAt).toLocaleDateString(dateLocale)}</td>
                       </tr>
                     ))
                   )}
@@ -249,12 +251,12 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
         return (
           <div className="rounded-[28px] border border-line bg-white-soft p-6 sm:p-8 space-y-6">
             <div>
-              <h3 className="text-base font-extrabold text-brand-950">Log Audit Sistem</h3>
-              <p className="text-xs text-ink-600 mt-1">Aktivitas verifikasi dan moderasi batch panen terakhir</p>
+              <h3 className="text-base font-extrabold text-brand-950">{t("dashboard.auditLogTitle")}</h3>
+              <p className="text-xs text-ink-600 mt-1">{t("dashboard.auditLogDescription")}</p>
             </div>
             <div className="space-y-4">
               {auditLogs.length === 0 ? (
-                <div className="text-xs text-ink-500 py-4 text-center">Belum ada aktivitas audit log yang tercatat.</div>
+                <div className="text-xs text-ink-500 py-4 text-center">{t("dashboard.noAuditLog")}</div>
               ) : (
                 auditLogs.map((log) => {
                   const isReject = log.action.includes("REJECT") || log.action.includes("DELETE");
@@ -270,7 +272,7 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
                       <div className="space-y-0.5">
                         <p className="font-extrabold text-brand-950 uppercase">{log.action.replace(/_/g, " ")}</p>
                         <p className="text-ink-600 text-[11px] leading-relaxed">
-                          Target: <strong className="text-brand-950 font-bold">{log.target}</strong> (ID: {log.targetId})
+                          {t("dashboard.target")}: <strong className="text-brand-950 font-bold">{log.target}</strong> (ID: {log.targetId})
                         </p>
                         {log.metadata && (
                           <pre className="text-[10px] text-ink-500 font-mono bg-cream-50/50 p-1.5 rounded-lg max-w-full overflow-x-auto mt-1 whitespace-pre-wrap leading-tight">
@@ -278,7 +280,7 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
                           </pre>
                         )}
                         <span className="text-[10px] font-bold text-ink-500 block pt-1">
-                          {new Date(log.createdAt).toLocaleString("id-ID", {
+                          {new Date(log.createdAt).toLocaleString(dateLocale, {
                             day: "numeric",
                             month: "long",
                             year: "numeric",
@@ -295,20 +297,20 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
           </div>
         );
       default:
-        return <div className="text-sm font-semibold text-ink-600">Halaman tidak ditemukan.</div>;
+        return <div className="text-sm font-semibold text-ink-600">{t("dashboard.pageNotFound")}</div>;
     }
   };
 
   const getSubTitle = () => {
     switch (activeTab) {
       case "overview":
-        return "Log audit sistem, statistik, serta pantauan keaslian ekosistem Niloka";
+        return t("dashboard.adminOverviewSubtitle");
       case "moderation":
-        return "Verifikasi dokumen pendaftaran seller dan transparansi Nilam Passport";
+        return t("dashboard.adminModerationSubtitle");
       case "logs":
-        return "Jejak audit validasi rantai pasok dan persetujuan kemitraan";
+        return t("dashboard.adminLogsSubtitle");
       default:
-        return "Portal Administrasi Niloka";
+        return t("dashboard.adminDefaultSubtitle");
     }
   };
 
@@ -360,11 +362,11 @@ export function AdminShell({ validationItems: initialItems, sellers, productCoun
           title={navigation.find((item) => item.id === activeTab)?.label || "Dashboard"}
           subtitle={getSubTitle()}
           profileName={user?.name ?? "Admin"}
-          profileRole="Validator Resmi"
+          profileRole={t("dashboard.officialValidator")}
           profileImage=""
           onMenuClick={() => setIsSidebarOpen(true)}
           backToUrl="/"
-          backToLabel="Kembali ke Pasar"
+          backToLabel={t("dashboard.backToMarket")}
         />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6">

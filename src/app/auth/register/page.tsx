@@ -10,9 +10,11 @@ import { ArrowLeft, UserPlus, User, Mail, Lock, ShieldCheck, MapPin } from "luci
 import nilokaLogo from "@/public/assets/logo/logo.png";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { useLocale } from "@/context/locale-context";
 
 export default function RegisterPage() {
   const { register } = useAuth();
+  const { t } = useLocale();
   const router = useRouter();
 
   const [name, setName] = useState("");
@@ -114,27 +116,27 @@ export default function RegisterPage() {
 
   const validateName = (val: string) => {
     if (!val) return "";
-    return val.trim().length >= 3 ? "" : "Nama lengkap minimal 3 karakter";
+    return val.trim().length >= 3 ? "" : t("auth.nameMin");
   };
 
   const validateEmail = (val: string) => {
     if (!val) return "";
     const isValid = /\S+@\S+\.\S+/.test(val);
-    return isValid ? "" : "Format email tidak valid";
+    return isValid ? "" : t("auth.invalidEmail");
   };
 
   const validatePassword = (val: string) => {
     if (!val) return "";
-    if (val.length < 8) return "Kata sandi minimal 8 karakter";
-    if (!/[A-Z]/.test(val)) return "Kata sandi harus mengandung huruf kapital";
-    if (!/[a-z]/.test(val)) return "Kata sandi harus mengandung huruf kecil";
-    if (!/[0-9]/.test(val)) return "Kata sandi harus mengandung angka";
+    if (val.length < 8) return t("auth.passwordMin");
+    if (!/[A-Z]/.test(val)) return t("auth.passwordUpper");
+    if (!/[a-z]/.test(val)) return t("auth.passwordLower");
+    if (!/[0-9]/.test(val)) return t("auth.passwordNumber");
     return "";
   };
 
   const validateConfirmPassword = (val: string, pass: string) => {
     if (!val) return "";
-    return val === pass ? "" : "Konfirmasi sandi tidak cocok";
+    return val === pass ? "" : t("auth.passwordMismatch");
   };
 
   // Derive validation errors dynamically
@@ -147,7 +149,7 @@ export default function RegisterPage() {
     e.preventDefault();
 
     if (nameError || emailError || passwordError || confirmPasswordError) {
-      showToast("Periksa kembali data pendaftaran kamu.", "warning");
+      showToast(t("auth.registerValidation"), "warning");
       return;
     }
 
@@ -156,10 +158,10 @@ export default function RegisterPage() {
     setIsSubmitting(false);
 
     if (result.ok) {
-      showToast("Akun berhasil dibuat. Selamat datang di NILOKA.", "success");
+      showToast(t("auth.registerSuccess"), "success");
       router.push("/");
     } else {
-      showToast(result.error || "Pendaftaran gagal. Silakan coba lagi.", "error");
+      showToast(result.error || t("auth.registerFailed"), "error");
     }
   };
 
@@ -205,10 +207,10 @@ export default function RegisterPage() {
         {/* Hero Copy */}
         <div className="z-10 my-auto space-y-4 max-w-xs hero-content-item">
           <h1 className="text-3xl xl:text-4xl font-extrabold leading-[1.15] font-accent text-white-soft">
-            Bergabung Bersama NILOKA
+            {t("auth.registerHeroTitle")}
           </h1>
           <p className="text-xs text-white-soft/75 leading-relaxed font-medium">
-            Buat akun untuk mulai membeli produk atsiri pilihan dengan transparansi penelusuran asal panen.
+            {t("auth.registerHeroBody")}
           </p>
         </div>
 
@@ -216,7 +218,7 @@ export default function RegisterPage() {
         <div className="z-10 text-[10px] text-white-soft/60 font-semibold flex items-center gap-4 justify-between border-t border-white-soft/10 pt-4 hero-content-item">
           <span className="flex items-center gap-1">
             <ShieldCheck className="h-3 w-3 text-gold-500" />
-            Keaslian Terjamin
+            {t("auth.authenticityGuaranteed")}
           </span>
           <span className="flex items-center gap-1">
             <MapPin className="h-3 w-3 text-gold-500" />
@@ -252,7 +254,7 @@ export default function RegisterPage() {
             className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-brand-800 hover:text-brand-950 transition-colors group"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-            Kembali ke Pasar
+            {t("auth.backToMarket")}
           </Link>
         </div>
 
@@ -260,15 +262,15 @@ export default function RegisterPage() {
         <div className="my-auto py-6 sm:mx-auto sm:w-full sm:max-w-sm z-10 w-full">
           <div ref={cardRef} className="bg-white-soft/90 backdrop-blur-md py-7 px-6 border border-line/35 rounded-3xl sm:px-8 shadow-sm">
             <h2 className="text-2xl font-extrabold text-brand-950 font-accent tracking-tight mb-1 form-element-item">
-              Buat Akun
+              {t("auth.createAccount")}
             </h2>
             <p className="text-xs text-ink-600 font-semibold mb-6 flex items-center flex-wrap gap-y-1 form-element-item">
-              Sudah memiliki akun?{" "}
+              {t("auth.haveAccount")}{" "}
               <Link
                 href="/auth/login"
                 className="font-extrabold text-brand-950 hover:text-brand-900 transition-colors inline-flex items-center gap-0.5 ml-1"
               >
-                Masuk Sekarang <span className="text-[10px]">↗</span>
+                {t("auth.loginNow")} <span className="text-[10px]">↗</span>
               </Link>
             </p>
 
@@ -276,7 +278,7 @@ export default function RegisterPage() {
               {/* Nama Lengkap */}
               <div className="form-element-item">
                 <label htmlFor="name" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-                  Nama Lengkap
+                  {t("auth.fullName")}
                 </label>
                 <div className="relative rounded-full shadow-sm">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -302,7 +304,7 @@ export default function RegisterPage() {
               {/* Email Input */}
               <div className="form-element-item">
                 <label htmlFor="email" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-                  Alamat Email
+                  {t("auth.email")}
                 </label>
                 <div className="relative rounded-full shadow-sm">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -328,7 +330,7 @@ export default function RegisterPage() {
               {/* Password Input */}
               <div className="form-element-item">
                 <label htmlFor="password" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-                  Kata Sandi
+                  {t("auth.password")}
                 </label>
                 <div className="relative rounded-full shadow-sm">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -354,7 +356,7 @@ export default function RegisterPage() {
               {/* Confirm Password Input */}
               <div className="form-element-item">
                 <label htmlFor="confirmPassword" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-                  Konfirmasi Kata Sandi
+                  {t("auth.confirmPassword")}
                 </label>
                 <div className="relative rounded-full shadow-sm">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -385,7 +387,7 @@ export default function RegisterPage() {
                   className="w-full flex justify-center items-center gap-1.5 py-2.5 px-4 border border-transparent rounded-full shadow-sm text-xs font-bold text-white bg-brand-900 hover:bg-brand-950 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer hover:scale-[1.01]"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
-                  {isSubmitting ? "Mendaftarkan..." : "Daftar Akun"}
+                  {isSubmitting ? t("auth.registering") : t("auth.register")}
                 </button>
               </div>
             </form>

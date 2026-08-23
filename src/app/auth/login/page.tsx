@@ -10,9 +10,11 @@ import { ArrowLeft, LogIn, Mail, Lock, ShieldCheck, MapPin } from "lucide-react"
 import nilokaLogo from "@/public/assets/logo/logo.png";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { useLocale } from "@/context/locale-context";
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const { t } = useLocale();
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -113,12 +115,12 @@ export default function LoginPage() {
   const validateEmail = (val: string) => {
     if (!val) return "";
     const isValid = /\S+@\S+\.\S+/.test(val);
-    return isValid ? "" : "Format email tidak valid";
+    return isValid ? "" : t("auth.invalidEmail");
   };
 
   const validatePassword = (val: string) => {
     if (!val) return "";
-    return val.length >= 1 ? "" : "Kata sandi wajib diisi";
+    return val.length >= 1 ? "" : t("auth.passwordRequired");
   };
 
   // Derive validation errors dynamically
@@ -129,7 +131,7 @@ export default function LoginPage() {
     e.preventDefault();
 
     if (emailError || passwordError) {
-      showToast("Periksa kembali format email dan kata sandi.", "warning");
+      showToast(t("auth.loginValidation"), "warning");
       return;
     }
 
@@ -146,7 +148,7 @@ export default function LoginPage() {
         router.push("/");
       }
     } else {
-      showToast(result.error || "Email atau kata sandi salah.", "error");
+      showToast(result.error || t("auth.loginFailed"), "error");
     }
   };
 
@@ -184,10 +186,10 @@ export default function LoginPage() {
         {/* Hero Copy */}
         <div className="z-10 my-auto space-y-4 max-w-xs hero-content-item">
           <h1 className="text-3xl xl:text-4xl font-extrabold leading-[1.15] font-accent text-white-soft">
-            Minyak Nilam Aceh Terbaik
+            {t("auth.loginHeroTitle")}
           </h1>
           <p className="text-xs text-white-soft/75 leading-relaxed font-medium">
-            Masuk untuk mengakses pasar atsiri dengan transparansi penelusuran bahan langsung dari penyuling lokal.
+            {t("auth.loginHeroBody")}
           </p>
         </div>
 
@@ -195,7 +197,7 @@ export default function LoginPage() {
         <div className="z-10 text-[10px] text-white-soft/60 font-semibold flex items-center gap-4 justify-between border-t border-white-soft/10 pt-4 hero-content-item">
           <span className="flex items-center gap-1">
             <ShieldCheck className="h-3 w-3 text-gold-500" />
-            Terverifikasi Petani Lokal
+            {t("auth.verifiedFarmers")}
           </span>
           <span className="flex items-center gap-1">
             <MapPin className="h-3 w-3 text-gold-500" />
@@ -231,7 +233,7 @@ export default function LoginPage() {
             className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-brand-800 hover:text-brand-950 transition-colors group"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-            Kembali ke Pasar
+            {t("auth.backToMarket")}
           </Link>
         </div>
 
@@ -239,15 +241,15 @@ export default function LoginPage() {
         <div className="my-auto py-6 sm:mx-auto sm:w-full sm:max-w-sm z-10 w-full">
           <div ref={cardRef} className="bg-white-soft/90 backdrop-blur-md py-7 px-6 border border-line/35 rounded-3xl sm:px-8 shadow-sm">
             <h2 className="text-2xl font-extrabold text-brand-950 font-accent tracking-tight mb-1 form-element-item">
-              Masuk Akun
+              {t("auth.loginTitle")}
             </h2>
             <p className="text-xs text-ink-600 font-semibold mb-6 flex items-center flex-wrap gap-y-1 form-element-item">
-              Belum memiliki akun?{" "}
+              {t("auth.noAccount")}{" "}
               <Link
                 href="/auth/register"
                 className="font-extrabold text-brand-950 hover:text-brand-900 transition-colors inline-flex items-center gap-0.5 ml-1"
               >
-                Buat Akun Gratis <span className="text-[10px]">↗</span>
+                {t("auth.createFreeAccount")} <span className="text-[10px]">↗</span>
               </Link>
             </p>
 
@@ -255,7 +257,7 @@ export default function LoginPage() {
               {/* Email Input */}
               <div className="form-element-item">
                 <label htmlFor="email" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-                  Alamat Email
+                  {t("auth.email")}
                 </label>
                 <div className="relative rounded-full shadow-sm">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -281,7 +283,7 @@ export default function LoginPage() {
               {/* Password Input */}
               <div className="form-element-item">
                 <label htmlFor="password" className="block text-[10px] font-extrabold text-brand-950 uppercase tracking-wider mb-1.5">
-                  Kata Sandi
+                  {t("auth.password")}
                 </label>
                 <div className="relative rounded-full shadow-sm">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -312,7 +314,7 @@ export default function LoginPage() {
                   className="w-full flex justify-center items-center gap-1.5 py-2.5 px-4 border border-transparent rounded-full shadow-sm text-xs font-bold text-white bg-brand-900 hover:bg-brand-950 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer hover:scale-[1.01]"
                 >
                   <LogIn className="h-3.5 w-3.5" />
-                  {isSubmitting ? "Memproses..." : "Masuk"}
+                  {isSubmitting ? t("auth.processing") : t("auth.login")}
                 </button>
               </div>
             </form>

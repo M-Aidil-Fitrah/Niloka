@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { Product, ProductForm } from "@/lib/contracts";
 import { AIDescriptionGenerator } from "./ai-description-generator";
+import { useLocale } from "@/context/locale-context";
 
 type ProductDrawerProps = {
   isOpen: boolean;
@@ -21,6 +22,7 @@ export function ProductDrawer({
   onSave,
   products,
 }: ProductDrawerProps) {
+  const { t } = useLocale();
   if (!isOpen || !activeProduct) return null;
 
   return (
@@ -38,16 +40,16 @@ export function ProductDrawer({
           <div>
             <h4 className="font-extrabold text-brand-950 text-base">
               {activeProduct.id && products.some((p) => p.id === activeProduct.id)
-                ? "Edit Detail Produk"
-                : "Tambah Produk Baru"}
+                ? t("sellerPanel.editProductDetail")
+                : t("sellerPanel.addNewProduct")}
             </h4>
-            <p className="text-xs text-ink-600 mt-0.5 font-semibold">Isi seluruh informasi detail spesifikasi produk di bawah</p>
+            <p className="text-xs text-ink-600 mt-0.5 font-semibold">{t("sellerPanel.productFormHint")}</p>
           </div>
           <button
             onClick={onClose}
             className="text-xs font-bold text-ink-600 hover:text-brand-950 bg-cream-100 border border-line px-3 py-1.5 rounded-lg cursor-pointer"
           >
-            Batal
+            {t("sellerPanel.cancel")}
           </button>
         </div>
 
@@ -55,11 +57,11 @@ export function ProductDrawer({
         <div className="p-6 flex-1 space-y-6">
           {/* Product Info Block */}
           <div className="space-y-4">
-            <h5 className="text-xs font-extrabold text-brand-950 uppercase tracking-wider pb-1 border-b border-line/45">Info Utama</h5>
+            <h5 className="text-xs font-extrabold text-brand-950 uppercase tracking-wider pb-1 border-b border-line/45">{t("sellerPanel.mainInfo")}</h5>
             
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-ink-700">Nama Produk</label>
+                <label className="text-xs font-bold text-ink-700">{t("sellerPanel.productName")}</label>
                 <input
                   type="text"
                   className="w-full text-xs font-medium border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
@@ -70,25 +72,25 @@ export function ProductDrawer({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-ink-700">Tipe Produk</label>
+                <label className="text-xs font-bold text-ink-700">{t("sellerPanel.productType")}</label>
                 <select
                   className="w-full text-xs font-bold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
                   value={activeProduct.form || "essential-oil"}
                   onChange={(e) => setActiveProduct({ ...activeProduct, form: e.target.value as ProductForm })}
                 >
-                  <option value="essential-oil">Minyak Atsiri (Essential Oil)</option>
-                  <option value="roll-on">Minyak Roll-On</option>
-                  <option value="soap">Sabun Mandi Alami</option>
-                  <option value="diffuser">Reed Diffuser</option>
-                  <option value="perfume">Parfum / Cologne</option>
-                  <option value="body-oil">Minyak Pijat / Body Oil</option>
+                  <option value="essential-oil">{t("sellerPanel.essentialOil")}</option>
+                  <option value="roll-on">{t("sellerPanel.rollOnOil")}</option>
+                  <option value="soap">{t("sellerPanel.naturalSoap")}</option>
+                  <option value="diffuser">{t("sellerPanel.reedDiffuser")}</option>
+                  <option value="perfume">{t("sellerPanel.perfume")}</option>
+                  <option value="body-oil">{t("sellerPanel.bodyOil")}</option>
                 </select>
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-ink-700">Harga Jual (Rp)</label>
+                <label className="text-xs font-bold text-ink-700">{t("sellerPanel.salePrice")}</label>
                 <input
                   type="number"
                   className="w-full text-xs font-semibold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
@@ -102,7 +104,7 @@ export function ProductDrawer({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-ink-700">Harga Coret (Rp) <span className="text-[10px] text-ink-600/70 font-semibold">(Opsional)</span></label>
+                <label className="text-xs font-bold text-ink-700">{t("sellerPanel.compareAtPrice")} <span className="text-[10px] text-ink-600/70 font-semibold">({t("sellerPanel.optional")})</span></label>
                 <input
                   type="number"
                   className="w-full text-xs font-semibold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
@@ -116,7 +118,7 @@ export function ProductDrawer({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-ink-700">Stok (pcs)</label>
+                <label className="text-xs font-bold text-ink-700">{t("sellerPanel.stockPcs")}</label>
                 <input
                   type="number"
                   className="w-full text-xs font-semibold border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950"
@@ -130,10 +132,10 @@ export function ProductDrawer({
 
           {/* Galeri & Media Produk */}
           <div className="space-y-4">
-            <h5 className="text-xs font-extrabold text-brand-950 uppercase tracking-wider pb-1 border-b border-line/45">Galeri & Media Produk</h5>
+            <h5 className="text-xs font-extrabold text-brand-950 uppercase tracking-wider pb-1 border-b border-line/45">{t("sellerPanel.productGallery")}</h5>
             
             <div className="space-y-3">
-              <label className="text-xs font-bold text-ink-700 block">Cover Utama & Foto Tambahan</label>
+              <label className="text-xs font-bold text-ink-700 block">{t("sellerPanel.mainCoverPhotos")}</label>
               <div className="grid grid-cols-4 gap-3">
                 {/* Cover slot */}
                 <div className="relative aspect-square border-2 border-dashed border-brand-900/30 rounded-xl overflow-hidden bg-cream-50/50 flex flex-col items-center justify-center p-1">
@@ -184,7 +186,7 @@ export function ProductDrawer({
                       ) : (
                         <div className="text-center p-2 text-[10px] font-bold text-ink-600">
                           <span className="text-sm block font-normal text-ink-500">+</span>
-                          Foto {num}
+                          {t("sellerPanel.photo")} {num}
                         </div>
                       )}
                     </div>
@@ -202,19 +204,19 @@ export function ProductDrawer({
 
           {/* Main Description */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-ink-700">Deskripsi Ringkas Produk</label>
+            <label className="text-xs font-bold text-ink-700">{t("sellerPanel.shortDescription")}</label>
             <textarea
               rows={4}
               className="w-full text-xs font-medium border border-line rounded-xl px-4 py-2.5 outline-none focus:border-brand-900 bg-white-soft text-brand-950 leading-relaxed"
               value={activeProduct.shortDescription || ""}
               onChange={(e) => setActiveProduct({ ...activeProduct, shortDescription: e.target.value })}
-              placeholder="Ketik deskripsi produk di sini atau gunakan asisten AI..."
+              placeholder={t("sellerPanel.descriptionPlaceholder")}
             />
           </div>
 
           {/* Settings */}
           <div className="space-y-4">
-            <h5 className="text-xs font-extrabold text-brand-950 uppercase tracking-wider pb-1 border-b border-line/45">Status & Publikasi</h5>
+            <h5 className="text-xs font-extrabold text-brand-950 uppercase tracking-wider pb-1 border-b border-line/45">{t("sellerPanel.statusPublication")}</h5>
             <div className="flex items-center gap-6">
               <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-ink-800">
                 <input
@@ -225,7 +227,7 @@ export function ProductDrawer({
                   onChange={() => setActiveProduct({ ...activeProduct, status: "published" })}
                   className="accent-brand-900"
                 />
-                Publikasikan Langsung
+                {t("sellerPanel.publishNow")}
               </label>
               <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-ink-800">
                 <input
@@ -236,7 +238,7 @@ export function ProductDrawer({
                   onChange={() => setActiveProduct({ ...activeProduct, status: "draft" })}
                   className="accent-brand-900"
                 />
-                Simpan Sebagai Draf
+                {t("sellerPanel.saveAsDraft")}
               </label>
             </div>
           </div>
@@ -248,13 +250,13 @@ export function ProductDrawer({
             onClick={onClose}
             className="py-2.5 px-6 border border-line text-ink-700 font-bold rounded-xl text-xs hover:bg-cream-100 transition-colors cursor-pointer"
           >
-            Batal
+            {t("sellerPanel.cancel")}
           </button>
           <button
             onClick={onSave}
             className="py-2.5 px-6 bg-brand-900 hover:bg-brand-850 text-white-soft font-bold rounded-xl text-xs shadow-sm transition-colors cursor-pointer"
           >
-            Simpan Perubahan
+            {t("sellerPanel.saveChanges")}
           </button>
         </div>
       </div>

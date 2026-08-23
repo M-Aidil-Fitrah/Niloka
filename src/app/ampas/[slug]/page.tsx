@@ -8,6 +8,8 @@ import {
 } from "@/lib/dal/marketplace";
 import { AmpasDetailInfo } from "@/components/ampas/ampas-detail-info";
 import { ChevronLeftIcon } from "@/components/ui/icons";
+import { getRequestLocale } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/dictionaries";
 
 export const dynamic = "force-dynamic";
 
@@ -16,12 +18,13 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = await getRequestLocale();
   const { slug } = await params;
   const listing = await getAmpasListingBySlugDto(slug);
 
   if (!listing) {
     return {
-      title: "Ampas Nilam Tidak Ditemukan - NILOKA",
+      title: translate(locale, "publicPages.ampasNotFoundTitle"),
     };
   }
 
@@ -37,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function AmpasDetailPage({ params }: Props) {
+  const locale = await getRequestLocale();
   const { slug } = await params;
   const listing = await getAmpasListingBySlugDto(slug);
 
@@ -64,7 +68,7 @@ export default async function AmpasDetailPage({ params }: Props) {
           className="inline-flex items-center gap-2 text-sm font-semibold text-brand-900 transition-colors hover:text-brand-700"
         >
           <ChevronLeftIcon className="h-4 w-4" />
-          Kembali ke Bursa Ampas
+          {translate(locale, "publicPages.backToAmpas")}
         </Link>
       </div>
 

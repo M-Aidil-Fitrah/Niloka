@@ -1,5 +1,8 @@
+"use client";
+
 import { Search } from "lucide-react";
 import type { ProductForm } from "@/lib/contracts";
+import { useLocale } from "@/context/locale-context";
 
 type PassportSearchFilterProps = {
   search: string;
@@ -24,6 +27,7 @@ export function PassportSearchFilter({
   forms,
   formLabels,
 }: PassportSearchFilterProps) {
+  const { t } = useLocale();
   return (
     <div className="flex flex-col gap-5 rounded-[28px] border border-line bg-white-soft p-5 sm:p-6 shadow-sm">
       {/* Search */}
@@ -33,7 +37,7 @@ export function PassportSearchFilter({
           <input
             type="text"
             className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-ink-600/70 text-brand-950"
-            placeholder="Cari produk atau asal daerah (contoh: Aceh Jaya)..."
+            placeholder={t("publicPages.passportSearchPlaceholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -43,7 +47,7 @@ export function PassportSearchFilter({
       {/* Region Filter */}
       <div>
         <span className="text-[11px] font-bold uppercase tracking-wider text-ink-600 block mb-2.5">
-          Asal Daerah
+          {t("publicPages.originRegion")}
         </span>
         <div className="flex flex-wrap gap-2">
           {origins.map((origin) => (
@@ -56,7 +60,7 @@ export function PassportSearchFilter({
                   : "border-line bg-cream-50 text-brand-950 hover:border-brand-700 hover:bg-cream-100"
               }`}
             >
-              {origin}
+              {origin === "Semua" ? t("publicPages.all") : origin}
             </button>
           ))}
         </div>
@@ -65,7 +69,7 @@ export function PassportSearchFilter({
       {/* Product Kind Filter */}
       <div>
         <span className="text-[11px] font-bold uppercase tracking-wider text-ink-600 block mb-2.5">
-          Jenis Produk
+          {t("publicPages.productKind")}
         </span>
         <div className="flex flex-wrap gap-2">
           {forms.map((f) => (
@@ -78,7 +82,7 @@ export function PassportSearchFilter({
                   : "border-line bg-cream-50 text-brand-950 hover:border-brand-700 hover:bg-cream-100"
               }`}
             >
-              {f === "Semua" ? "Semua" : formLabels[f] ?? f}
+              {f === "Semua" ? t("publicPages.all") : formLabels[f] ?? f}
             </button>
           ))}
         </div>
